@@ -123,45 +123,60 @@
     }
 
     /**
-     * 외부 음원 없이 Web Audio 포먼트 필터로 짧은 만화 신음소리("윽/억/아흑") 합성
+     * 외부 음원 없이 성별 × 연령대 6종 특성에 맞춘 만화 비명/신음 합성
+     * - 젊은층: 높고 날카로운 "으악/꺄악"
+     * - 중년층: 묵직하고 굵은 "어억/악"
+     * - 노년층: 떨리는 비브라토가 섞인 "아이고/어이구"
      */
     playGroan({ gender = 'male', age = 'middle', isKO = false } = {}) {
       if (!this.enabled) return;
       const ctx = this.ensureContext();
       if (!ctx) return;
 
-      const now = ctx.currentTime + 0.025;
-      const basePitch =
-        gender === 'female'
-          ? age === 'young'
-            ? 255
-            : age === 'senior'
-              ? 205
-              : 225
-          : age === 'young'
-            ? 155
-            : age === 'senior'
-              ? 122
-              : 138;
+      const PROFILES = {
+        'male:young': { pitch: 185, endRatio: 0.66, f1: 720, f2: 490, vib: 0, wave: 'sawtooth', peak: 0.16 },
+        'male:middle': { pitch: 132, endRatio: 0.62, f1: 500, f2: 340, vib: 6, wave: 'sawtooth', peak: 0.18 },
+        'male:senior': { pitch: 112, endRatio: 0.58, f1: 450, f2: 300, vib: 16, wave: 'sawtooth', peak: 0.17 },
+        'female:young': { pitch: 355, endRatio: 0.78, f1: 1180, f2: 840, vib: 8, wave: 'triangle', peak: 0.18 },
+        'female:middle': { pitch: 255, endRatio: 0.72, f1: 880, f2: 610, vib: 7, wave: 'sawtooth', peak: 0.16 },
+        'female:senior': { pitch: 225, endRatio: 0.65, f1: 760, f2: 520, vib: 15, wave: 'sawtooth', peak: 0.16 },
+      };
 
-      const startFreq = basePitch * (0.94 + Math.random() * 0.14);
-      const endFreq = startFreq * (isKO ? 0.56 : 0.72);
-      const dur = isKO ? 0.46 : 0.14 + Math.random() * 0.07;
+      const prof = PROFILES[`${gender}:${age}`] || PROFILES['male:middle'];
+      const now = ctx.currentTime + 0.02;
+      const isScream = isKO || Math.random() < 0.45;
+      const dur = isKO ? 0.56 : isScream ? 0.23 : 0.14;
+      const startFreq = prof.pitch * (0.94 + Math.random() * 0.14);
+      const peakFreq = isScream && gender === 'female' ? startFreq * 1.24 : startFreq * 1.06;
+      const endFreq = startFreq * (isKO ? prof.endRatio * 0.82 : prof.endRatio);
 
       const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
+      osc.type = prof.wave;
       osc.frequency.setValueAtTime(startFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+      osc.frequency.linearRampToValueAtTime(peakFreq, now + dur * 0.22);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(45, endFreq), now + dur);
 
-      // 성대 포먼트 필터 ("으/어" 모음 질감)
+      // 노년층/비명 떨림(비브라토 LFO)
+      if (prof.vib > 0) {
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.setValueAtTime(prof.vib, now);
+        lfoGain.gain.setValueAtTime(age === 'senior' ? 14 : 6, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        lfo.start(now);
+        lfo.stop(now + dur + 0.02);
+      }
+
+      // 성대 포먼트 필터 ("으악/꺄악/아이고" 모음 질감)
       const formant = ctx.createBiquadFilter();
       formant.type = 'bandpass';
-      formant.frequency.setValueAtTime(gender === 'female' ? 760 : 560, now);
-      formant.frequency.exponentialRampToValueAtTime(gender === 'female' ? 520 : 390, now + dur);
-      formant.Q.setValueAtTime(3.2, now);
+      formant.frequency.setValueAtTime(prof.f1, now);
+      formant.frequency.exponentialRampToValueAtTime(prof.f2, now + dur);
+      formant.Q.setValueAtTime(gender === 'female' ? 2.8 : 3.4, now);
 
       const gain = ctx.createGain();
-      const peak = isKO ? 0.24 : 0.13;
+      const peak = isKO ? prof.peak * 1.45 : prof.peak;
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(peak, now + 0.022);
       gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
@@ -171,7 +186,7 @@
       gain.connect(ctx.destination);
 
       osc.start(now);
-      osc.stop(now + dur + 0.015);
+      osc.stop(now + dur + 0.02);
     }
   }
 

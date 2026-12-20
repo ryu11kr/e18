@@ -584,7 +584,7 @@
 
       const isKO = this.state.hits >= MAX_HITS;
       window.PunchAudio.playPunch(isKO);
-      if (isKO || Math.random() < 0.55) {
+      if (isKO || Math.random() < 0.75) {
         window.PunchAudio.playGroan({
           gender: this.state.gender,
           age: this.state.age,
