@@ -297,16 +297,45 @@ body.scroll-locked {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.target-name-tag {
-  display: inline-block;
+.inline-name-form {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 3px 2px 12px;
+  gap: 4px;
+}
+
+.inline-name-input {
+  width: 98px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  text-align: center;
+  outline: none;
+  padding: 2px 0;
+}
+
+.inline-name-save-btn {
+  border: 2px solid var(--ink);
+  border-radius: 999px;
   background: var(--ink);
   color: #FFFFFF;
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  padding: 4px 14px;
-  border-radius: 999px;
+  font-size: 0.82rem;
+  padding: 3px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inline-name-save-btn:active {
+  transform: scale(0.95);
 }
 
 .combo-badge {

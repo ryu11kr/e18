@@ -188,7 +188,8 @@
         fxLayer: document.getElementById('fx-layer'),
         fistLeft: document.getElementById('fist-left'),
         fistRight: document.getElementById('fist-right'),
-        targetNameTag: document.getElementById('target-name-tag'),
+        inlineNameForm: document.getElementById('inline-name-form'),
+        inlineNameInput: document.getElementById('inline-name-input'),
         comboBadge: document.getElementById('combo-badge'),
         speechBubble: document.getElementById('speech-bubble'),
         hudTime: document.getElementById('hud-time'),
@@ -285,12 +286,34 @@
         });
       });
 
-      // 타격 대상 이름 실시간 반영
+      // 스테이지 상단 인라인 이름 저장 폼
+      if (this.dom.inlineNameForm) {
+        this.dom.inlineNameForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const raw = this.dom.inlineNameInput ? this.dom.inlineNameInput.value : '';
+          const val = (raw || '').trim() || '김부장';
+          this.state.name = val;
+          saveState(this.state);
+          this.syncCustomizationControls();
+          this.renderHudAndLabels();
+          if (this.dom.inlineNameInput) {
+            this.dom.inlineNameInput.blur();
+          }
+          if (window.e18ShowToast) {
+            window.e18ShowToast(`대상 이름이 '${val}'(으)로 저장되었습니다!`);
+          }
+        });
+      }
+
+      // 메뉴 내 타격 대상 이름 실시간 반영
       if (this.dom.targetNameInput) {
         this.dom.targetNameInput.addEventListener('input', (e) => {
           const val = (e.target.value || '').trim();
           this.state.name = val || '김부장';
           saveState(this.state);
+          if (this.dom.inlineNameInput) {
+            this.dom.inlineNameInput.value = this.state.name;
+          }
           this.renderHudAndLabels();
         });
       }
@@ -370,6 +393,9 @@
     syncCustomizationControls() {
       if (this.dom.targetNameInput) {
         this.dom.targetNameInput.value = this.state.name;
+      }
+      if (this.dom.inlineNameInput && document.activeElement !== this.dom.inlineNameInput) {
+        this.dom.inlineNameInput.value = this.state.name;
       }
       if (this.dom.genderGroup) {
         this.dom.genderGroup.querySelectorAll('[data-gender]').forEach((btn) => {
@@ -834,8 +860,8 @@
       if (this.dom.hudDamage) {
         this.dom.hudDamage.textContent = `${damagePct}%`;
       }
-      if (this.dom.targetNameTag) {
-        this.dom.targetNameTag.textContent = this.state.name;
+      if (this.dom.inlineNameInput && document.activeElement !== this.dom.inlineNameInput) {
+        this.dom.inlineNameInput.value = this.state.name;
       }
       if (this.dom.comboBadge) {
         this.dom.comboBadge.hidden = this.state.combo < 2;

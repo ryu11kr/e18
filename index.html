@@ -161,10 +161,21 @@
 
       <!-- 메인 죽빵 스테이지 -->
       <main id="stage-arena" class="stage-arena" aria-label="분노팡 죽빵 스테이지">
-        <!-- 상단: 타격 대상 이름표 + 말풍선 -->
+        <!-- 상단: 타격 대상 이름 입력 + 말풍선 -->
         <div class="stage-header">
           <div class="target-tag-row">
-            <span id="target-name-tag" class="target-name-tag">김부장</span>
+            <form id="inline-name-form" class="inline-name-form">
+              <input
+                id="inline-name-input"
+                type="text"
+                class="inline-name-input"
+                maxlength="12"
+                value="김부장"
+                placeholder="대상 이름"
+                aria-label="타격 대상 이름"
+              />
+              <button id="inline-name-save-btn" type="submit" class="inline-name-save-btn">저장</button>
+            </form>
             <span id="combo-badge" class="combo-badge mono" hidden>0 HIT</span>
           </div>
           <div id="speech-bubble" class="speech-bubble" aria-live="polite">
