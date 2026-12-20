@@ -131,7 +131,33 @@
     `;
   }
 
-  function renderSingleEye({ cx, hits, isLeft, damagePct, isKO, isTaunt }) {
+  function renderTears(cx, hits, damagePct, isKO) {
+    const level = isKO ? 3 : hits >= 5 || damagePct >= 70 ? 3 : hits >= 3 || damagePct >= 40 ? 2 : hits >= 1 ? 1 : 0;
+    if (level === 0) return '';
+
+    if (level === 1) {
+      return `<path d="M${cx} 174 C${cx - 4} 182, ${cx + 4} 185, ${cx + 1} 174 Z" fill="#60A5FA" stroke="${INK}" stroke-width="2"/>`;
+    }
+    if (level === 2) {
+      return `
+        <g>
+          <path d="M${cx - 3} 170 Q${cx - 8} 190 ${cx - 4} 206" fill="none" stroke="#60A5FA" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="${cx - 4}" cy="209" r="4" fill="#93C5FD" stroke="${INK}" stroke-width="2"/>
+        </g>
+      `;
+    }
+    // level 3: 폭포 눈물
+    return `
+      <g>
+        <path d="M${cx - 6} 168 Q${cx - 14} 196 ${cx - 10} 226" fill="none" stroke="#3B82F6" stroke-width="7" stroke-linecap="round"/>
+        <path d="M${cx + 4} 169 Q${cx + 8} 196 ${cx + 4} 222" fill="none" stroke="#93C5FD" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="${cx - 10}" cy="229" r="5" fill="#60A5FA" stroke="${INK}" stroke-width="2"/>
+        <circle cx="${cx + 5}" cy="225" r="3.5" fill="#93C5FD" stroke="${INK}" stroke-width="1.8"/>
+      </g>
+    `;
+  }
+
+  function renderSingleEye({ cx, hits, isLeft, damagePct, isKO, isTaunt, hitSeed = 0 }) {
     if (isKO) {
       return `
         <g>
@@ -140,6 +166,7 @@
             <line x1="${cx - 13}" y1="146" x2="${cx + 13}" y2="170"/>
             <line x1="${cx + 13}" y1="146" x2="${cx - 13}" y2="170"/>
           </g>
+          ${renderTears(cx, hits, damagePct, true)}
         </g>
       `;
     }
@@ -157,17 +184,27 @@
       `;
     }
 
-    // 멍 (블랙아이) 단계별 누적: 1타부터 붉어짐 -> 2타 보라색 멍 -> 4타+ 진한 퉁퉁 부은 멍
+    // 멍 (블랙아이) 단계별 누적
     let bruise = '';
     if (hits >= 1) {
-      const opacity = hits === 1 ? 0.35 : hits < 4 ? 0.58 : 0.78;
+      const opacity = hits === 1 ? 0.36 : hits < 4 ? 0.6 : 0.8;
       const fill = hits === 1 ? '#EF4444' : hits < 4 ? '#7C3AED' : '#4C1D95';
       const rx = Math.min(28, 19 + hits * 2);
       const ry = Math.min(23, 15 + hits * 1.5);
-      bruise = `<ellipse cx="${cx}" cy="161" rx="${rx}" ry="${ry}" fill="${fill}" opacity="${opacity}" stroke="${INK}" stroke-width="${hits >= 2 ? 2.5 : 0}"/>`;
+      const rot = ((hitSeed % 17) - 8) * (isLeft ? 1 : -1);
+      bruise = `<ellipse cx="${cx}" cy="161" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} 161)" fill="${fill}" opacity="${opacity}" stroke="${INK}" stroke-width="${hits >= 2 ? 2.5 : 0}"/>`;
     }
 
-    // 눈 모양 단계별 누적: 0타 멀쩡 -> 1타 충혈 -> 2~3타 반쯤 감긴 찡그림 -> 4타+ 퉁퉁 부어 감김 + 눈물
+    // 대각선 빨간 줄 (1타부터 즉시 생성, 타수 누적 시 2중/진해짐)
+    const slashFlip = (hitSeed + (isLeft ? 0 : 1)) % 2 === 0 ? 1 : -1;
+    const redSlash = hits >= 1
+      ? `<g stroke="#DC2626" stroke-linecap="round">
+           <line x1="${cx - 13}" y1="${158 - 11 * slashFlip}" x2="${cx + 13}" y2="${158 + 11 * slashFlip}" stroke-width="${hits >= 3 ? 4 : 3}"/>
+           ${hits >= 2 ? `<line x1="${cx - 9}" y1="${164 - 8 * slashFlip}" x2="${cx + 11}" y2="${164 + 8 * slashFlip}" stroke-width="2.5"/>` : ''}
+         </g>`
+      : '';
+
+    // 눈 모양 단계별 누적
     let eyeBody = '';
     if (hits >= 4) {
       const dir = isLeft ? 1 : -1;
@@ -175,7 +212,7 @@
         <g>
           <ellipse cx="${cx}" cy="160" rx="19" ry="11" fill="#F5B79C" stroke="${INK}" stroke-width="4"/>
           <path d="M${cx - 14} ${158 - dir * 2} Q${cx} ${165} ${cx + 14} ${158 + dir * 2}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M${cx + (isLeft ? -14 : 14)} 168 C${cx + (isLeft ? -18 : 18)} 178, ${cx + (isLeft ? -10 : 10)} 182, ${cx + (isLeft ? -12 : 12)} 172 Z" fill="#60A5FA" stroke="${INK}" stroke-width="2"/>
+          ${redSlash}
         </g>
       `;
     } else if (hits >= 2 || damagePct >= 55) {
@@ -185,27 +222,26 @@
           <ellipse cx="${cx}" cy="159" rx="16" ry="12" fill="#FFF1F2" stroke="${INK}" stroke-width="4.5"/>
           <circle cx="${cx + (isLeft ? 2 : -2)}" cy="160" r="6" fill="${INK}"/>
           <path d="M${cx - 16} ${153 - dir * 2} L${cx + 16} ${156 + dir * 2}" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+          ${redSlash}
         </g>
       `;
     } else {
       const pupilOffset = isLeft ? 3 : -3;
-      const bloodshot = hits >= 1
-        ? `<path d="M${cx - 12} 154 L${cx - 5} 157 M${cx + 12} 162 L${cx + 6} 160" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>`
-        : '';
       eyeBody = `
         <g>
           <ellipse cx="${cx}" cy="158" rx="16" ry="18" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5"/>
-          ${bloodshot}
           <circle cx="${cx + pupilOffset}" cy="159" r="7.5" fill="${INK}"/>
           <circle cx="${cx + pupilOffset + 3}" cy="155" r="2.8" fill="#FFFFFF"/>
+          ${redSlash}
         </g>
       `;
     }
 
-    return `${bruise}${eyeBody}`;
+    const tears = renderTears(cx + (isLeft ? -8 : 8), hits, damagePct, false);
+    return `${bruise}${eyeBody}${tears}`;
   }
 
-  function renderEyes({ gender, age, zoneHits, damagePct, isKO, isTaunt }) {
+  function renderEyes({ gender, age, zoneHits, damagePct, isKO, isTaunt, hitSeed = 0 }) {
     const leftEye = renderSingleEye({
       cx: 115,
       hits: zoneHits.leftEye || 0,
@@ -213,6 +249,7 @@
       damagePct,
       isKO,
       isTaunt,
+      hitSeed,
     });
     const rightEye = renderSingleEye({
       cx: 205,
@@ -221,6 +258,7 @@
       damagePct,
       isKO,
       isTaunt,
+      hitSeed,
     });
 
     // 눈썹
@@ -319,6 +357,36 @@
       `;
     }
 
+    // 침 흘리는 효과 (입 타격 또는 전체 데미지 누적에 따라 점점 길고 굵어짐)
+    const droolLevel = isKO
+      ? 3
+      : mouthHits >= 4 || damagePct >= 70
+        ? 3
+        : mouthHits >= 2 || damagePct >= 45
+          ? 2
+          : mouthHits >= 1 || damagePct >= 25
+            ? 1
+            : 0;
+    let drool = '';
+    if (droolLevel === 1) {
+      drool = `<path d="M174 231 C172 242, 180 245, 178 232 Z" fill="#BAE6FD" stroke="${INK}" stroke-width="2"/>`;
+    } else if (droolLevel === 2) {
+      drool = `
+        <g>
+          <path d="M174 230 C170 248, 175 256, 178 256 C182 256, 182 244, 179 230 Z" fill="#7DD3FC" stroke="${INK}" stroke-width="2.5"/>
+          <circle cx="177" cy="260" r="3.5" fill="#BAE6FD" stroke="${INK}" stroke-width="1.8"/>
+        </g>
+      `;
+    } else if (droolLevel === 3) {
+      drool = `
+        <g>
+          <path d="M172 231 C166 254, 170 272, 176 272 C182 272, 183 252, 179 231 Z" fill="#38BDF8" stroke="${INK}" stroke-width="2.5"/>
+          <path d="M144 230 C140 244, 147 252, 149 238 Z" fill="#BAE6FD" stroke="${INK}" stroke-width="2"/>
+          <circle cx="176" cy="279" r="4.5" fill="#7DD3FC" stroke="${INK}" stroke-width="2"/>
+        </g>
+      `;
+    }
+
     // 코 + 코피 (1타부터 코 빨개짐, 2타부터 코피)
     const noseHits = zoneHits.nose || 0;
     const noseColor = noseHits >= 1 ? '#EF4444' : '#F29E74';
@@ -333,7 +401,7 @@
     // 포인트 점
     const mole = `<circle cx="192" cy="208" r="3.5" fill="${INK}"/>`;
 
-    return `${wrinkles}${nose}${mouth}${mustache}${mole}`;
+    return `${wrinkles}${nose}${mouth}${drool}${mustache}${mole}`;
   }
 
   function renderDamageOverlays({ zoneHits, damagePct, isKO }) {
@@ -391,7 +459,7 @@
   }
 
   function renderCharacterSvg(state) {
-    const { gender, age, zoneHits, damagePct, isKO, isTaunt } = state;
+    const { gender, age, zoneHits, damagePct, isKO, isTaunt, hitSeed = 0 } = state;
     const skin = SKIN_TONES[age] || SKIN_TONES.middle;
     const messy = damagePct >= 45 || isKO;
 
@@ -418,10 +486,10 @@
         <!-- 데미지 레이어 (볼 붉어짐/부어오름/반창고/혹) -->
         ${renderDamageOverlays({ zoneHits, damagePct, isKO })}
 
-        <!-- 눈 / 안경 / 멍 -->
-        ${renderEyes({ gender, age, zoneHits, damagePct, isKO, isTaunt })}
+        <!-- 눈 / 안경 / 멍 / 대각선 붉은 빗금 / 눈물 -->
+        ${renderEyes({ gender, age, zoneHits, damagePct, isKO, isTaunt, hitSeed })}
 
-        <!-- 입 / 코 / 수염 / 주름 -->
+        <!-- 입 / 침 / 코 / 수염 / 주름 -->
         ${renderMouthAndFacialDetails({ gender, age, zoneHits, damagePct, isKO, isTaunt })}
 
         <!-- 앞머리 레이어 -->

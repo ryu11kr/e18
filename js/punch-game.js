@@ -2,7 +2,8 @@
   const STORAGE_KEY = 'bunnopang_state_v1';
   const MAX_HITS = 100;
   const ROUND_SECONDS = 30;
-  const SFX_WORDS = ['퍽!', '딱!', '콰직!', '철썩!', '쾅!'];
+  const SFX_WORDS = ['퍽!', '딱!', '콰직!', '철썩!', '쾅!', '억!', '아얏!'];
+  const PARTICLE_SYMBOLS = ['💦', '⭐', '💥', '💢', '✨'];
 
   const DAMAGE_STAGES = [
     {
@@ -136,6 +137,7 @@
         elapsedSec: 0,
         lastSpeechStage: -1,
         speechIndex: 0,
+        hitSeed: 0,
         endingQuote: '',
       };
 
@@ -566,6 +568,7 @@
       this.state.hits = Math.min(MAX_HITS, this.state.hits + 1);
       this.state.totalHits += 1;
       this.state.combo += 1;
+      this.state.hitSeed = Math.floor(Math.random() * 10000);
       this.state.zoneHits[zone] = (this.state.zoneHits[zone] || 0) + 1;
 
       // 콤보 유지 타이머
@@ -577,6 +580,13 @@
 
       const isKO = this.state.hits >= MAX_HITS;
       window.PunchAudio.playPunch(isKO);
+      if (isKO || Math.random() < 0.55) {
+        window.PunchAudio.playGroan({
+          gender: this.state.gender,
+          age: this.state.age,
+          isKO,
+        });
+      }
 
       this.launchFist(clientX, clientY, nx);
       this.triggerTremble(nx);
@@ -660,6 +670,24 @@
       setTimeout(() => {
         el.remove();
       }, 460);
+
+      // 랜덤 튀어나가는 파편 (땀방울/별/스파크) 2~3개
+      const count = isKO ? 6 : 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < count; i += 1) {
+        const p = document.createElement('span');
+        p.className = 'fx-particle';
+        p.textContent = PARTICLE_SYMBOLS[Math.floor(Math.random() * PARTICLE_SYMBOLS.length)];
+        const angle = Math.random() * Math.PI * 2;
+        const dist = (isKO ? 85 : 48) + Math.random() * 44;
+        p.style.left = `${localX}px`;
+        p.style.top = `${localY}px`;
+        p.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
+        p.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`);
+        this.dom.fxLayer.appendChild(p);
+        setTimeout(() => {
+          p.remove();
+        }, 500);
+      }
     }
 
     renderCharacter() {
@@ -676,6 +704,7 @@
         damagePct,
         isKO,
         isTaunt,
+        hitSeed: this.state.hitSeed,
       });
     }
 

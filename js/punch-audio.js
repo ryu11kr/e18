@@ -121,6 +121,58 @@
         finishOsc.stop(now + 0.46);
       }
     }
+
+    /**
+     * 외부 음원 없이 Web Audio 포먼트 필터로 짧은 만화 신음소리("윽/억/아흑") 합성
+     */
+    playGroan({ gender = 'male', age = 'middle', isKO = false } = {}) {
+      if (!this.enabled) return;
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime + 0.025;
+      const basePitch =
+        gender === 'female'
+          ? age === 'young'
+            ? 255
+            : age === 'senior'
+              ? 205
+              : 225
+          : age === 'young'
+            ? 155
+            : age === 'senior'
+              ? 122
+              : 138;
+
+      const startFreq = basePitch * (0.94 + Math.random() * 0.14);
+      const endFreq = startFreq * (isKO ? 0.56 : 0.72);
+      const dur = isKO ? 0.46 : 0.14 + Math.random() * 0.07;
+
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+
+      // 성대 포먼트 필터 ("으/어" 모음 질감)
+      const formant = ctx.createBiquadFilter();
+      formant.type = 'bandpass';
+      formant.frequency.setValueAtTime(gender === 'female' ? 760 : 560, now);
+      formant.frequency.exponentialRampToValueAtTime(gender === 'female' ? 520 : 390, now + dur);
+      formant.Q.setValueAtTime(3.2, now);
+
+      const gain = ctx.createGain();
+      const peak = isKO ? 0.24 : 0.13;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.022);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc.connect(formant);
+      formant.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + dur + 0.015);
+    }
   }
 
   window.PunchAudio = new PunchAudioEngine();
