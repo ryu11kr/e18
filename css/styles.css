@@ -343,7 +343,9 @@ body.scroll-locked {
   cursor: crosshair;
   touch-action: manipulation;
   outline: none;
-  padding: 4px 0 0;
+  margin-top: -38px;
+  padding: 0 0 12px;
+  z-index: 2;
 }
 
 .face-tremble-wrap,
@@ -373,9 +375,9 @@ body.scroll-locked {
 
 .character-svg {
   display: block;
-  width: min(124%, 520px);
+  width: min(124%, 540px);
   max-width: none;
-  max-height: calc(100dvh - 165px);
+  max-height: calc(100dvh - 145px);
   height: auto;
   pointer-events: none;
 }
