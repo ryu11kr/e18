@@ -396,13 +396,13 @@ body.scroll-locked {
   flex: 1;
   width: 100%;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   cursor: crosshair;
   touch-action: manipulation;
   outline: none;
-  margin-top: -38px;
-  padding: 0 0 12px;
+  margin-top: 0;
+  padding: 8px 0 24px;
   z-index: 2;
 }
 
@@ -433,10 +433,11 @@ body.scroll-locked {
 
 .character-svg {
   display: block;
-  width: min(124%, 540px);
-  max-width: none;
-  max-height: calc(100dvh - 145px);
+  width: 98%;
+  max-width: 500px;
+  max-height: calc(100dvh - 190px);
   height: auto;
+  flex-shrink: 0;
   pointer-events: none;
 }
 

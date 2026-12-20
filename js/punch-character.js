@@ -476,7 +476,7 @@
     const messy = damagePct >= 45 || isKO;
 
     return `
-      <svg class="character-svg" viewBox="0 0 320 310" width="280" height="272" role="img" aria-label="타격 대상 캐릭터">
+      <svg class="character-svg" viewBox="28 16 264 284" role="img" aria-label="타격 대상 캐릭터">
         <!-- 뒷머리 레이어 -->
         ${renderHairBack(gender, age, messy)}
 
