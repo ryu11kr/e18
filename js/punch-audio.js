@@ -8,6 +8,11 @@
     'male-2': './audio/male-2.wav',
     'male-3': './audio/male-3.wav',
     'male-ko': './audio/male-ko.wav',
+    'punch-1': './audio/punch-1.wav',
+    'punch-2': './audio/punch-2.wav',
+    'punch-3': './audio/punch-3.wav',
+    'punch-4': './audio/punch-4.wav',
+    'punch-ko': './audio/punch-ko.wav',
   };
 
   class PunchAudioEngine {
@@ -95,6 +100,40 @@
 
     playPunchNow(ctx, isKO) {
       const now = ctx.currentTime;
+      const punchKeys = isKO
+        ? ['punch-ko', 'punch-4']
+        : ['punch-1', 'punch-2', 'punch-3', 'punch-4'];
+      const available = punchKeys.filter((k) => Boolean(this.voiceBuffers[k]));
+
+      if (available.length > 0) {
+        const picked = available[Math.floor(Math.random() * available.length)];
+        const src = ctx.createBufferSource();
+        src.buffer = this.voiceBuffers[picked];
+        src.playbackRate.value = isKO ? 0.88 : 0.94 + Math.random() * 0.14;
+
+        const gain = ctx.createGain();
+        gain.gain.value = isKO ? 1.0 : 0.9;
+
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
+
+        // 작은 모바일 스피커에서도 묵직함이 느껴지도록 저음 서브 펀치만 살짝 보강
+        const subOsc = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(isKO ? 120 : 110, now);
+        subOsc.frequency.exponentialRampToValueAtTime(28, now + (isKO ? 0.22 : 0.08));
+        subGain.gain.setValueAtTime(isKO ? 0.45 : 0.25, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + (isKO ? 0.22 : 0.08));
+        subOsc.connect(subGain);
+        subGain.connect(ctx.destination);
+        subOsc.start(now);
+        subOsc.stop(now + (isKO ? 0.23 : 0.09));
+        return;
+      }
+
+      // 음원 디코딩 완료 전 최초 1ms 폴백: 기존 합성 펀치
 
       // 레이어 1: 묵직한 저음 바디 펀치 (145Hz -> 34Hz 급강하)
       const bodyOsc = ctx.createOscillator();

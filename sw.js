@@ -31,6 +31,11 @@ const APP_SHELL = [
   "./audio/male-2.wav",
   "./audio/male-3.wav",
   "./audio/male-ko.wav",
+  "./audio/punch-1.wav",
+  "./audio/punch-2.wav",
+  "./audio/punch-3.wav",
+  "./audio/punch-4.wav",
+  "./audio/punch-ko.wav",
 ];
 
 self.addEventListener("install", (event) => {
