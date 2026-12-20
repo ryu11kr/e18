@@ -151,61 +151,98 @@
     }
 
     playGroanNow(ctx, { gender = 'male', age = 'middle', isKO = false }) {
-
       const PROFILES = {
-        'male:young': { pitch: 185, endRatio: 0.66, f1: 720, f2: 490, vib: 0, wave: 'sawtooth', peak: 0.16 },
-        'male:middle': { pitch: 132, endRatio: 0.62, f1: 500, f2: 340, vib: 6, wave: 'sawtooth', peak: 0.18 },
-        'male:senior': { pitch: 112, endRatio: 0.58, f1: 450, f2: 300, vib: 16, wave: 'sawtooth', peak: 0.17 },
-        'female:young': { pitch: 355, endRatio: 0.78, f1: 1180, f2: 840, vib: 8, wave: 'triangle', peak: 0.18 },
-        'female:middle': { pitch: 255, endRatio: 0.72, f1: 880, f2: 610, vib: 7, wave: 'sawtooth', peak: 0.16 },
-        'female:senior': { pitch: 225, endRatio: 0.65, f1: 760, f2: 520, vib: 15, wave: 'sawtooth', peak: 0.16 },
+        'male:young': { pitch: 185, endRatio: 0.65, f1: 540, f2: 1150, vib: 0, peak: 0.44 },
+        'male:middle': { pitch: 128, endRatio: 0.6, f1: 420, f2: 920, vib: 5, peak: 0.48 },
+        'male:senior': { pitch: 108, endRatio: 0.56, f1: 380, f2: 840, vib: 14, peak: 0.46 },
+        'female:young': { pitch: 350, endRatio: 0.76, f1: 820, f2: 1680, vib: 7, peak: 0.44 },
+        'female:middle': { pitch: 255, endRatio: 0.7, f1: 680, f2: 1380, vib: 6, peak: 0.44 },
+        'female:senior': { pitch: 220, endRatio: 0.64, f1: 600, f2: 1220, vib: 13, peak: 0.44 },
       };
 
       const prof = PROFILES[`${gender}:${age}`] || PROFILES['male:middle'];
-      const now = ctx.currentTime + 0.02;
-      const isScream = isKO || Math.random() < 0.45;
-      const dur = isKO ? 0.56 : isScream ? 0.23 : 0.14;
-      const startFreq = prof.pitch * (0.94 + Math.random() * 0.14);
-      const peakFreq = isScream && gender === 'female' ? startFreq * 1.24 : startFreq * 1.06;
-      const endFreq = startFreq * (isKO ? prof.endRatio * 0.82 : prof.endRatio);
+      const now = ctx.currentTime + 0.042;
+      const isScream = isKO || Math.random() < 0.5;
+      const dur = isKO ? 0.58 : isScream ? 0.25 : 0.16;
+      const startFreq = prof.pitch * (0.94 + Math.random() * 0.12);
+      const peakFreq = isScream && gender === 'female' ? startFreq * 1.2 : startFreq * 1.05;
+      const endFreq = startFreq * (isKO ? prof.endRatio * 0.8 : prof.endRatio);
 
-      const osc = ctx.createOscillator();
-      osc.type = prof.wave;
-      osc.frequency.setValueAtTime(startFreq, now);
-      osc.frequency.linearRampToValueAtTime(peakFreq, now + dur * 0.22);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(45, endFreq), now + dur);
+      // 1) 성대 기본음(triangle) + 배음(sawtooth) + 부드러운 로우패스
+      const fundOsc = ctx.createOscillator();
+      fundOsc.type = 'triangle';
+      fundOsc.frequency.setValueAtTime(startFreq, now);
+      fundOsc.frequency.linearRampToValueAtTime(peakFreq, now + dur * 0.2);
+      fundOsc.frequency.exponentialRampToValueAtTime(Math.max(45, endFreq), now + dur);
+
+      const harmOsc = ctx.createOscillator();
+      harmOsc.type = 'sawtooth';
+      harmOsc.frequency.setValueAtTime(startFreq, now);
+      harmOsc.frequency.linearRampToValueAtTime(peakFreq, now + dur * 0.2);
+      harmOsc.frequency.exponentialRampToValueAtTime(Math.max(45, endFreq), now + dur);
 
       // 노년층/비명 떨림(비브라토 LFO)
       if (prof.vib > 0) {
         const lfo = ctx.createOscillator();
         const lfoGain = ctx.createGain();
         lfo.frequency.setValueAtTime(prof.vib, now);
-        lfoGain.gain.setValueAtTime(age === 'senior' ? 14 : 6, now);
+        lfoGain.gain.setValueAtTime(age === 'senior' ? 12 : 5, now);
         lfo.connect(lfoGain);
-        lfoGain.connect(osc.frequency);
+        lfoGain.connect(fundOsc.frequency);
+        lfoGain.connect(harmOsc.frequency);
         lfo.start(now);
         lfo.stop(now + dur + 0.02);
       }
 
-      // 성대 포먼트 필터 ("으악/꺄악/아이고" 모음 질감)
-      const formant = ctx.createBiquadFilter();
-      formant.type = 'bandpass';
-      formant.frequency.setValueAtTime(prof.f1, now);
-      formant.frequency.exponentialRampToValueAtTime(prof.f2, now + dur);
-      formant.Q.setValueAtTime(gender === 'female' ? 2.8 : 3.4, now);
+      const warmLp = ctx.createBiquadFilter();
+      warmLp.type = 'lowpass';
+      warmLp.frequency.setValueAtTime(prof.f2 * 1.15, now);
+      warmLp.frequency.exponentialRampToValueAtTime(prof.f1 * 1.1, now + dur);
+      warmLp.Q.setValueAtTime(0.8, now);
 
-      const gain = ctx.createGain();
-      const peak = isKO ? prof.peak * 1.45 : prof.peak;
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.022);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      const harmGain = ctx.createGain();
+      harmGain.gain.setValueAtTime(0.38, now);
 
-      osc.connect(formant);
-      formant.connect(gain);
-      gain.connect(ctx.destination);
+      const voiceGain = ctx.createGain();
+      const peak = isKO ? prof.peak * 1.35 : prof.peak;
+      voiceGain.gain.setValueAtTime(0.001, now);
+      voiceGain.gain.linearRampToValueAtTime(peak, now + 0.024);
+      voiceGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-      osc.start(now);
-      osc.stop(now + dur + 0.02);
+      fundOsc.connect(warmLp);
+      harmOsc.connect(harmGain);
+      harmGain.connect(warmLp);
+      warmLp.connect(voiceGain);
+      voiceGain.connect(ctx.destination);
+
+      fundOsc.start(now);
+      harmOsc.start(now);
+      fundOsc.stop(now + dur + 0.02);
+      harmOsc.stop(now + dur + 0.02);
+
+      // 2) 사람 숨소리/호흡 노이즈 레이어 (기계음 느낌 중화)
+      if (this.noiseBuffer) {
+        const breathSrc = ctx.createBufferSource();
+        breathSrc.buffer = this.noiseBuffer;
+        breathSrc.loop = true;
+
+        const breathFilter = ctx.createBiquadFilter();
+        breathFilter.type = 'bandpass';
+        breathFilter.frequency.setValueAtTime(prof.f2, now);
+        breathFilter.Q.setValueAtTime(1.4, now);
+
+        const breathGain = ctx.createGain();
+        breathGain.gain.setValueAtTime(0.001, now);
+        breathGain.gain.linearRampToValueAtTime(peak * 0.28, now + 0.02);
+        breathGain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.85);
+
+        breathSrc.connect(breathFilter);
+        breathFilter.connect(breathGain);
+        breathGain.connect(ctx.destination);
+
+        breathSrc.start(now);
+        breathSrc.stop(now + dur + 0.01);
+      }
     }
   }
 
