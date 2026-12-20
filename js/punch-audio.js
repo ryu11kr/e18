@@ -20,9 +20,6 @@
         if (!AudioCtx) return null;
         this.ctx = new AudioCtx();
       }
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
       if (!this.noiseBuffer && this.ctx) {
         this.noiseBuffer = this.createNoiseBuffer(this.ctx, 0.16);
       }
@@ -30,7 +27,37 @@
     }
 
     unlock() {
-      this.ensureContext();
+      const ctx = this.ensureContext();
+      if (!ctx) return Promise.resolve(null);
+
+      // iOS Safari WebKit 무음 1샘플 버퍼 재생으로 오디오 세션 즉시 활성화
+      if (ctx.state === 'suspended') {
+        try {
+          const silent = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = silent;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch {
+          // ignore
+        }
+        return ctx.resume().then(() => ctx).catch(() => ctx);
+      }
+      return Promise.resolve(ctx);
+    }
+
+    runWithUnlockedContext(fn) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      if (ctx.state === 'running') {
+        fn(ctx);
+        return;
+      }
+      this.unlock().then((readyCtx) => {
+        if (readyCtx && readyCtx.state === 'running') {
+          fn(readyCtx);
+        }
+      });
     }
 
     createNoiseBuffer(ctx, durationSec) {
@@ -45,9 +72,10 @@
 
     playPunch(isKO = false) {
       if (!this.enabled) return;
-      const ctx = this.ensureContext();
-      if (!ctx) return;
+      this.runWithUnlockedContext((ctx) => this.playPunchNow(ctx, isKO));
+    }
 
+    playPunchNow(ctx, isKO) {
       const now = ctx.currentTime;
 
       // 레이어 1: 묵직한 저음 바디 펀치 (145Hz -> 34Hz 급강하)
@@ -130,8 +158,10 @@
      */
     playGroan({ gender = 'male', age = 'middle', isKO = false } = {}) {
       if (!this.enabled) return;
-      const ctx = this.ensureContext();
-      if (!ctx) return;
+      this.runWithUnlockedContext((ctx) => this.playGroanNow(ctx, { gender, age, isKO }));
+    }
+
+    playGroanNow(ctx, { gender = 'male', age = 'middle', isKO = false }) {
 
       const PROFILES = {
         'male:young': { pitch: 185, endRatio: 0.66, f1: 720, f2: 490, vib: 0, wave: 'sawtooth', peak: 0.16 },

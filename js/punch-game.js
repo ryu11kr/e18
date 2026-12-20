@@ -227,6 +227,14 @@
     }
 
     bindEvents() {
+      // iOS Safari 첫 터치 지연 방지용 조기 오디오 컨텍스트 잠금 해제
+      const earlyUnlock = () => {
+        if (window.PunchAudio && this.state.soundEnabled) {
+          window.PunchAudio.unlock();
+        }
+      };
+      document.addEventListener('touchstart', earlyUnlock, { passive: true, once: true });
+
       if (this.dom.faceHitArea) {
         this.dom.faceHitArea.addEventListener('pointerdown', (e) => {
           e.preventDefault();
