@@ -1,0 +1,14 @@
+﻿{
+    "slug":  "e18",
+    "name":  "e18",
+    "shortName":  "e18",
+    "description":  "e18 — PWA",
+    "lang":  "ko",
+    "themeColor":  "#E9EDF0",
+    "backgroundColor":  "#E9EDF0",
+    "cachePrefix":  "e18",
+    "orientation":  "portrait",
+    "categories":  [
+                       "utilities"
+                   ]
+}
