@@ -8,9 +8,12 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./offline.html",
+  "./privacy.html",
+  "./terms.html",
   "./css/styles.css",
   "./js/app.js",
-  "./version.json",
+  "./js/app-updater.js",
+  "./js/pwa-guide.js",
   "./manifest.webmanifest",
   "./pwa.config.json",
   "./sw.config.js",
@@ -44,8 +47,25 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") {
-    event.respondWith(networkFirst(request));
+  if (url.pathname.endsWith("/version.json") || url.pathname === "/version.json") {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
+
+  const isHtml =
+    request.mode === "navigate" ||
+    url.pathname === "/" ||
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html");
+
+  const isShellAsset =
+    url.pathname.includes("/js/") ||
+    url.pathname.includes("/css/") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css");
+
+  if (isHtml || isShellAsset) {
+    event.respondWith(networkFirst(request, isHtml));
     return;
   }
 
@@ -65,7 +85,7 @@ self.addEventListener("message", (event) => {
   }
 });
 
-async function networkFirst(request) {
+async function networkFirst(request, fallbackToOffline) {
   const cache = await caches.open(CACHE_NAME);
   try {
     const fresh = await fetch(request);
@@ -74,9 +94,11 @@ async function networkFirst(request) {
   } catch {
     const cached = await caches.match(request);
     if (cached) return cached;
-    const offline = await caches.match("./offline.html");
-    if (offline) return offline;
-    return new Response("오프라인 상태이고, 저장된 페이지가 없습니다.", {
+    if (fallbackToOffline) {
+      const offline = await caches.match("./offline.html");
+      if (offline) return offline;
+    }
+    return new Response("오프라인 상태이고, 저장된 리소스가 없습니다.", {
       status: 503,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });

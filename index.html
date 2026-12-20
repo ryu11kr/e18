@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#E9EDF0" />
     <meta name="description" content="e18 — PWA" />
@@ -19,60 +19,139 @@
     <link rel="stylesheet" href="./css/styles.css" />
   </head>
   <body>
-    <div class="wrap">
-      <header class="hero">
-        <p class="eyebrow">Progressive Web App</p>
-        <h1 id="app-title">내 PWA</h1>
-        <p class="lede" id="app-lede">
-          이 폴더는 새 웹앱을 만들 때 복사하는 공통 템플릿입니다.
-          아래 <code>#app</code> 안에 본인 앱 UI를 넣으면 됩니다.
-        </p>
-        <div class="actions">
-          <button id="install-btn" type="button" hidden>홈 화면에 설치</button>
-          <button id="update-btn" type="button" class="ghost" hidden>업데이트 적용</button>
+    <div id="update-banner" class="update-banner" role="status" aria-live="polite" hidden>
+      <div class="update-banner-inner">
+        <span id="update-banner-text">새 버전이 준비되었습니다.</span>
+        <div class="update-banner-actions">
+          <button id="update-apply-btn" type="button" class="btn-primary-sm">업데이트</button>
+          <button id="update-dismiss-btn" type="button" class="btn-ghost-sm">나중에</button>
         </div>
-        <p id="install-hint" class="hint">설치 버튼을 확인하는 중입니다.</p>
+      </div>
+    </div>
+
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="e18 아이콘" width="36" height="36" class="brand-icon" />
+          <div>
+            <h1 id="app-title">e18</h1>
+            <p class="subtitle">Progressive Web App</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span id="net-state" class="badge">확인 중</span>
+          <span id="display-state" class="badge">브라우저 탭</span>
+        </div>
       </header>
 
-      <section class="status" aria-label="앱 상태">
-        <article class="card">
-          <span>네트워크</span>
-          <strong id="net-state">확인 중</strong>
-        </article>
-        <article class="card">
-          <span>실행 형태</span>
-          <strong id="display-state">브라우저 탭</strong>
-        </article>
-        <article class="card">
-          <span>서비스 워커</span>
-          <strong id="sw-state">확인 중</strong>
-          <span id="sw-version"></span>
-        </article>
-      </section>
-
       <main id="app" class="panel" aria-label="앱 본문">
-        <h2>여기부터 앱을 만드세요</h2>
-        <p>
-          <code>js/app.js</code> 의 <code>initApp()</code> 에 로직을 추가하거나,
-          이 <code>#app</code> 안 HTML을 바꿔도 됩니다.
+        <h2>e18 시작 화면</h2>
+        <p class="muted">
+          여기에 앱 기능을 구현하세요. 최초 접속 시 샘플 데이터는 자동으로 생성되지 않습니다.
         </p>
       </main>
 
-      <section class="panel" aria-labelledby="cache-title">
-        <div class="panel-head">
-          <div>
-            <h2 id="cache-title">캐시된 파일</h2>
-            <p>서비스 워커가 이 오리진에 저장해 둔 응답입니다.</p>
-          </div>
-          <button id="refresh-cache" type="button" class="ghost">목록 새로고침</button>
-        </div>
-        <ul id="cache-list"></ul>
-      </section>
+      <section id="guide-section" class="panel guide-section" aria-labelledby="guide-title">
+        <h2 id="guide-title">설정 · 사용 가이드</h2>
 
-      <footer>
-        로컬 확인: <code>serve.cmd</code> (포트는 상위 <code>dev-ports.json</code>)
-      </footer>
+        <div class="guide-block">
+          <h3>홈 화면에 앱으로 추가</h3>
+          <p id="install-hint" class="muted">설치 가능 여부를 확인하는 중입니다.</p>
+          <div class="actions">
+            <button id="install-btn" type="button" hidden>홈 화면에 설치</button>
+          </div>
+          <ul class="guide-list">
+            <li><strong>iOS Safari</strong>: 하단 공유 버튼 → <strong>홈 화면에 추가</strong></li>
+            <li><strong>Android Chrome</strong>: 우측 상단 메뉴(⋮) → <strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong></li>
+            <li><strong>삼성 인터넷</strong>: 메뉴(≡) → <strong>현재 페이지 추가</strong> → <strong>홈 화면</strong></li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>개발자 응원하기</h3>
+          <div class="support-links">
+            <a
+              class="support-card"
+              href="https://fairy.hada.io/@uxpwa"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>후원 사이트</strong>
+              <span>후원이 응원이 되는 순간.</span>
+            </a>
+            <a
+              class="support-card"
+              href="https://smartstore.naver.com/boo02"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>네이버 스마트스토어</strong>
+              <span>소비가 응원이 되는 순간.</span>
+            </a>
+          </div>
+          <div class="actions">
+            <button id="share-app-btn" type="button" class="ghost">지인에게 앱 추천하기</button>
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <h3>데이터 관리</h3>
+          <p class="muted">이 기기에 저장된 앱 데이터를 모두 삭제합니다.</p>
+          <div class="actions">
+            <button id="reset-data-btn" type="button" class="danger">이 기기 데이터 초기화</button>
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <h3>앱 정보 · 약관</h3>
+          <div class="info-row">
+            <span>현재 버전</span>
+            <strong id="app-build-label">확인 중</strong>
+          </div>
+          <div class="actions">
+            <button id="manual-update-check-btn" type="button" class="ghost">업데이트 확인</button>
+          </div>
+          <div class="legal-links">
+            <a href="./privacy.html">개인정보처리방침</a>
+            <span aria-hidden="true">·</span>
+            <a href="./terms.html">이용약관</a>
+          </div>
+        </div>
+      </section>
     </div>
+
+    <div id="app-dialog" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+      <div class="modal-card">
+        <h3 id="app-dialog-title">확인</h3>
+        <p id="app-dialog-message" class="muted"></p>
+        <div class="modal-actions">
+          <button id="app-dialog-cancel" type="button" class="ghost">취소</button>
+          <button id="app-dialog-confirm" type="button" class="danger">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="update-complete-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+      <div class="modal-card">
+        <h3>업데이트 완료</h3>
+        <p id="update-complete-build-text" class="muted"></p>
+        <div class="modal-actions">
+          <button id="update-complete-close-btn" type="button">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="loading-modal" class="modal-backdrop loading-backdrop" role="status" aria-live="polite" hidden>
+      <div class="loading-card">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="loading-modal-text">처리 중...</span>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="./js/app-updater.js"></script>
+    <script src="./js/pwa-guide.js"></script>
     <script src="./js/app.js"></script>
   </body>
 </html>

@@ -18,6 +18,23 @@ if errorlevel 1 (
 )
 
 "%GH%" auth setup-git >nul 2>&1
+where node >nul 2>&1
+if not errorlevel 1 (
+  for %%f in (sw.js sw.config.js js\*.js) do (
+    node --check "%%f"
+    if errorlevel 1 (
+      echo ERROR: JS syntax check failed on %%f
+      pause
+      exit /b 1
+    )
+  )
+)
+powershell -NoProfile -ExecutionPolicy Bypass -Command ". '.\shell-version.ps1'; Sync-ShellVersion -Root (Get-Location).Path | Out-Null"
+if errorlevel 1 (
+  echo ERROR: Sync-ShellVersion failed.
+  pause
+  exit /b 1
+)
 for /f "delims=" %%i in ('"%GH%" api user -q .login') do set "GH_USER=%%i"
 for /f "delims=" %%i in ('"%GH%" api user -q .id') do set "GH_ID=%%i"
 set "GIT_AUTHOR_NAME=%GH_USER%"
