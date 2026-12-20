@@ -1,15 +1,16 @@
-﻿{
+{
     "slug":  "e18",
-    "name":  "e18",
-    "shortName":  "e18",
-    "description":  "e18 — PWA",
+    "name":  "분노팡 — 스트레스 해소 미니게임",
+    "shortName":  "분노팡",
+    "description":  "접속 즉시 스트레스 해소! 대두 만화 캐릭터 죽빵 미니게임 분노팡",
     "lang":  "ko",
-    "themeColor":  "#E9EDF0",
-    "backgroundColor":  "#E9EDF0",
+    "themeColor":  "#B7102A",
+    "backgroundColor":  "#FFF8F7",
     "cachePrefix":  "e18",
     "devPort":  5183,
     "orientation":  "portrait",
     "categories":  [
-                       "utilities"
+                       "games",
+                       "entertainment"
                    ]
 }

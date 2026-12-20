@@ -116,8 +116,8 @@
     if (shareBtn) {
       shareBtn.addEventListener('click', async () => {
         const shareData = {
-          title: document.title || 'e18',
-          text: 'e18 웹앱을 사용해 보세요.',
+          title: document.title || '분노팡',
+          text: '분노팡 — 스트레스 해소 죽빵 미니게임! 지금 바로 한 대 쳐보세요.',
           url: window.location.origin + window.location.pathname
         };
 
