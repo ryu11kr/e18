@@ -100,6 +100,7 @@
         STORAGE_KEY,
         JSON.stringify({
           name: state.name,
+          hasCustomName: Boolean(state.hasCustomName),
           gender: state.gender,
           age: state.age,
           totalHits: state.totalHits,
@@ -122,8 +123,10 @@
   class PunchGameController {
     constructor() {
       const saved = loadSavedState();
+      const hasCustomName = Boolean(saved && saved.hasCustomName);
       this.state = {
-        name: (saved && saved.name) || '',
+        name: hasCustomName && saved.name ? saved.name : '',
+        hasCustomName,
         gender: (saved && saved.gender) || 'male',
         age: (saved && saved.age) || 'middle',
         totalHits: Number(saved && saved.totalHits) || 0,
@@ -293,6 +296,7 @@
           const raw = this.dom.inlineNameInput ? this.dom.inlineNameInput.value : '';
           const val = (raw || '').trim();
           this.state.name = val;
+          this.state.hasCustomName = Boolean(val);
           saveState(this.state);
           this.syncCustomizationControls();
           this.renderHudAndLabels();
@@ -312,6 +316,7 @@
         this.dom.targetNameInput.addEventListener('input', (e) => {
           const val = (e.target.value || '').trim();
           this.state.name = val;
+          this.state.hasCustomName = Boolean(val);
           saveState(this.state);
           if (this.dom.inlineNameInput) {
             this.dom.inlineNameInput.value = this.state.name;
