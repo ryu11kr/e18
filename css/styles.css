@@ -521,7 +521,7 @@ body.scroll-locked {
 }
 
 .mma-fist svg {
-  width: clamp(176px, 44vw, 240px);
+  width: clamp(158px, 39.6vw, 216px);
   height: auto;
 }
 
@@ -554,7 +554,7 @@ body.scroll-locked {
   }
 
   .mma-fist svg {
-    width: 156px;
+    width: 140px;
   }
 }
 

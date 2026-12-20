@@ -261,11 +261,17 @@
       hitSeed,
     });
 
-    // 눈썹
+    // 눈썹 (타격 누적 시 눈썹 찢어짐 효과)
     const browY = isTaunt ? 132 : 136;
+    const leftBrowTorn = (zoneHits.leftEye || 0) >= 1 || (zoneHits.forehead || 0) >= 2 || damagePct >= 20;
+    const rightBrowTorn = (zoneHits.rightEye || 0) >= 1 || (zoneHits.forehead || 0) >= 3 || damagePct >= 35;
     const brows = `
-      <path d="M94 ${browY + 4} Q115 ${browY - 10} 134 ${browY + 2}" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
-      <path d="M186 ${browY + 2} Q205 ${browY - (isTaunt ? 14 : 10)} 226 ${browY + 4}" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+      <g>
+        <path d="M94 ${browY + 4} Q115 ${browY - 10} 134 ${browY + 2}" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+        ${leftBrowTorn ? `<line x1="112" y1="${browY - 8}" x2="117" y2="${browY + 5}" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round"/>` : ''}
+        <path d="M186 ${browY + 2} Q205 ${browY - (isTaunt ? 14 : 10)} 226 ${browY + 4}" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+        ${rightBrowTorn ? `<line x1="204" y1="${browY - 8}" x2="199" y2="${browY + 5}" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round"/>` : ''}
+      </g>
     `;
 
     // 안경 (남자 중년 / 여자 노년 — 날아가기 전까지만 표시)
@@ -421,17 +427,54 @@
     const rightRed = (zoneHits.rightCheek || 0) >= 1 || damagePct >= 15;
     const leftSwollen = (zoneHits.leftCheek || 0) >= 4 || damagePct >= 55;
     const rightSwollen = (zoneHits.rightCheek || 0) >= 4 || damagePct >= 55;
-    const foreheadMark = (zoneHits.forehead || 0) >= 1;
-    const foreheadBandage = (zoneHits.forehead || 0) >= 2 || damagePct >= 25;
+    const foreheadHits = zoneHits.forehead || 0;
+    const foreheadMark = foreheadHits >= 1;
+    const foreheadBruise = foreheadHits >= 2 || damagePct >= 28;
+    const faceBruise = damagePct >= 45 || (zoneHits.leftCheek || 0) >= 3 || (zoneHits.rightCheek || 0) >= 3;
+    const headBleed = foreheadHits >= 2 || damagePct >= 32 || isKO;
+    const leftEarBleed = (zoneHits.leftCheek || 0) >= 2 || damagePct >= 30 || isKO;
+    const rightEarBleed = (zoneHits.rightCheek || 0) >= 2 || damagePct >= 42 || isKO;
+    const foreheadBandage = foreheadHits >= 2 || damagePct >= 25;
     const cheekBandage = (zoneHits.rightCheek || 0) >= 3 || (zoneHits.leftCheek || 0) >= 3;
-    const headBump = (zoneHits.forehead || 0) >= 4 || damagePct >= 65;
+    const bump1 = foreheadHits >= 2 || damagePct >= 28;
+    const bump2 = foreheadHits >= 4 || damagePct >= 54;
+    const bump3 = foreheadHits >= 6 || damagePct >= 78 || isKO;
     const dizzyStars = damagePct >= 75 || isKO;
 
     return `
       <!-- 볼 붉어짐 (1타부터 즉시 반응) -->
       ${leftRed ? `<ellipse cx="98" cy="198" rx="22" ry="13" fill="#EF4444" opacity="${(zoneHits.leftCheek || 0) >= 3 ? 0.58 : 0.38}"/>` : ''}
       ${rightRed ? `<ellipse cx="222" cy="198" rx="22" ry="13" fill="#EF4444" opacity="${(zoneHits.rightCheek || 0) >= 3 ? 0.58 : 0.38}"/>` : ''}
-      ${foreheadMark ? `<ellipse cx="152" cy="100" rx="18" ry="10" fill="#EF4444" opacity="0.34"/>` : ''}
+      ${foreheadMark ? `<ellipse cx="152" cy="100" rx="20" ry="11" fill="#EF4444" opacity="0.38"/>` : ''}
+
+      <!-- 이마 · 얼굴 멍 효과 -->
+      ${foreheadBruise ? `<ellipse cx="132" cy="96" rx="22" ry="13" transform="rotate(-12 132 96)" fill="#6D28D9" opacity="0.46" stroke="${INK}" stroke-width="2"/>` : ''}
+      ${faceBruise ? `
+        <ellipse cx="94" cy="212" rx="18" ry="12" transform="rotate(14 94 212)" fill="#5B21B6" opacity="0.42" stroke="${INK}" stroke-width="2"/>
+        <ellipse cx="224" cy="208" rx="16" ry="11" transform="rotate(-16 224 208)" fill="#6D28D9" opacity="0.42" stroke="${INK}" stroke-width="2"/>
+      ` : ''}
+
+      <!-- 머리 피 흐름 효과 -->
+      ${headBleed ? `
+        <g>
+          <path d="M168 62 C164 78, 171 92, 167 108 C164 114, 173 114, 172 104 C174 88, 172 74, 173 62 Z" fill="#DC2626" stroke="${INK}" stroke-width="2"/>
+          ${damagePct >= 60 || isKO ? `<path d="M142 66 C138 82, 145 96, 141 112" fill="none" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>` : ''}
+        </g>
+      ` : ''}
+
+      <!-- 귀 피흘리는 효과 -->
+      ${leftEarBleed ? `
+        <g>
+          <path d="M56 184 C52 198, 53 212, 57 216 C61 216, 61 200, 59 184 Z" fill="#DC2626" stroke="${INK}" stroke-width="2"/>
+          <circle cx="57" cy="221" r="3" fill="#DC2626" stroke="${INK}" stroke-width="1.5"/>
+        </g>
+      ` : ''}
+      ${rightEarBleed ? `
+        <g>
+          <path d="M264 184 C268 198, 267 212, 263 216 C259 216, 259 200, 261 184 Z" fill="#DC2626" stroke="${INK}" stroke-width="2"/>
+          <circle cx="263" cy="221" r="3" fill="#DC2626" stroke="${INK}" stroke-width="1.5"/>
+        </g>
+      ` : ''}
 
       <!-- 볼 부어오름 -->
       ${leftSwollen ? `<path d="M62 184 C44 194, 48 224, 74 226" fill="#F8A58B" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>` : ''}
@@ -453,10 +496,22 @@
         </g>
       ` : ''}
 
-      <!-- 머리 혹 -->
-      ${headBump ? `
+      <!-- 머리 혹 여러 개 (타수 누적 시 최대 3개) -->
+      ${bump1 ? `
         <path d="M126 60 C128 34, 156 34, 158 60" fill="#FCA5A5" stroke="${INK}" stroke-width="4.5"/>
         <path d="M138 44 L142 36 M148 46 L154 40" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+      ` : ''}
+      ${bump2 ? `
+        <g transform="translate(56 8) rotate(14 142 54)">
+          <path d="M126 60 C128 38, 154 38, 156 60" fill="#F87171" stroke="${INK}" stroke-width="4.5"/>
+          <path d="M138 46 L142 38" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      ` : ''}
+      ${bump3 ? `
+        <g transform="translate(-44 10) rotate(-16 142 54)">
+          <path d="M124 62 C126 30, 160 30, 162 62" fill="#EF4444" stroke="${INK}" stroke-width="4.5"/>
+          <path d="M136 42 L141 32 M148 44 L154 36" stroke="#FEE2E2" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
       ` : ''}
 
       <!-- 어지럼 별 -->
