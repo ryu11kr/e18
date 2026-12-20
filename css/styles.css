@@ -508,10 +508,10 @@ body.scroll-locked {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -18px;
+  bottom: -24px;
   display: flex;
   justify-content: space-between;
-  padding: 0 6px;
+  padding: 0 2px;
   pointer-events: none;
   z-index: 15;
 }
@@ -521,7 +521,7 @@ body.scroll-locked {
 }
 
 .mma-fist svg {
-  width: clamp(96px, 24vw, 132px);
+  width: clamp(176px, 44vw, 240px);
   height: auto;
 }
 
