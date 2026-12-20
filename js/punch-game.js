@@ -605,10 +605,17 @@
         this.spawnFlyingGlasses(nx);
       }
 
+      const localX = clientX - hitRect.left;
+      const localY = clientY - hitRect.top;
       this.launchFist(clientX, clientY, nx);
       this.triggerTremble(nx);
-      this.spawnComicSfx(clientX - hitRect.left, clientY - hitRect.top, isKO);
-      this.spawnBloodSplatter(clientX - hitRect.left, clientY - hitRect.top, nx, isKO);
+      this.spawnComicSfx(localX, localY, isKO);
+      this.spawnBloodSplatter(localX, localY, nx, isKO);
+
+      const mouthHits = this.state.zoneHits.mouth || 0;
+      if (isKO || (zone === 'mouth' && (mouthHits === 2 || mouthHits === 4 || (mouthHits > 4 && Math.random() < 0.35)))) {
+        this.spawnFlyingTooth(localX, localY, nx);
+      }
 
       saveState(this.state);
 
@@ -758,6 +765,27 @@
           drop.remove();
         }, 480);
       }
+    }
+
+    spawnFlyingTooth(localX, localY, nx) {
+      if (!this.dom.fxLayer) return;
+      const tooth = document.createElement('div');
+      tooth.className = 'fx-tooth-fly';
+      const tx = (nx < 0.5 ? 120 : -120) + Math.round(Math.random() * 60 - 30);
+      const ty = -110 - Math.round(Math.random() * 45);
+      const trot = (nx < 0.5 ? 1 : -1) * (420 + Math.round(Math.random() * 240));
+      tooth.style.left = `${localX}px`;
+      tooth.style.top = `${localY}px`;
+      tooth.style.setProperty('--tx', `${tx}px`);
+      tooth.style.setProperty('--ty', `${ty}px`);
+      tooth.style.setProperty('--trot', `${trot}deg`);
+      tooth.innerHTML = `<svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true">
+        <path d="M4 6 C4 2, 20 2, 20 6 L19 16 C19 20, 16 26, 14 26 C13 26, 13 20, 12 20 C11 20, 11 26, 10 26 C8 26, 5 20, 5 16 Z" fill="#FFFFFF" stroke="#1A1212" stroke-width="3" stroke-linejoin="round"/>
+      </svg>`;
+      this.dom.fxLayer.appendChild(tooth);
+      setTimeout(() => {
+        tooth.remove();
+      }, 680);
     }
 
     renderCharacter() {

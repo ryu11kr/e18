@@ -339,19 +339,19 @@
     } else if (isFemale) {
       mouth = `
         <g>
-          <!-- 립스틱 입술 -->
+          <!-- 립스틱 입술 (2타+ 치아 빠짐) -->
           <path d="M138 224 Q150 214 160 220 Q170 214 182 224 Q160 242 138 224 Z" fill="#E11D48" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-          ${mouthHits < 3 ? `<rect x="155" y="223" width="10" height="7" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>` : ''}
+          ${mouthHits < 2 ? `<rect x="155" y="223" width="10" height="7" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>` : ''}
           ${mouthHits >= 2 ? `<ellipse cx="144" cy="230" rx="8" ry="5" fill="#FB7185" stroke="${INK}" stroke-width="2.5"/>` : ''}
         </g>
       `;
     } else {
       mouth = `
         <g>
-          <!-- 우스꽝스러운 뻐드렁니 입 (3타 이상 시 이빨 1개 빠짐) -->
+          <!-- 우스꽝스러운 뻐드렁니 입 (2타 1개 빠짐 -> 4타+ 양쪽 다 빠짐) -->
           <path d="M132 224 Q160 244 188 224 Q160 214 132 224 Z" fill="#7F1D1D" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
-          <rect x="148" y="220" width="11" height="12" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>
-          ${mouthHits < 3 ? `<rect x="161" y="220" width="11" height="12" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>` : ''}
+          ${mouthHits < 4 ? `<rect x="148" y="220" width="11" height="12" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>` : ''}
+          ${mouthHits < 2 ? `<rect x="161" y="220" width="11" height="12" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>` : ''}
           ${mouthHits >= 1 ? `<ellipse cx="180" cy="231" rx="9" ry="5" fill="#FB7185" stroke="${INK}" stroke-width="2.5"/>` : ''}
         </g>
       `;
@@ -387,12 +387,24 @@
       `;
     }
 
-    // 코 + 코피 (1타부터 코 빨개짐, 2타부터 코피)
+    // 코 + 코피 (1타 코 빨개짐 -> 2~3타 한쪽 코피 -> 4타+ 쌍코피!)
     const noseHits = zoneHits.nose || 0;
     const noseColor = noseHits >= 1 ? '#EF4444' : '#F29E74';
-    const nosebleed = noseHits >= 2 || damagePct >= 45
-      ? `<path d="M166 190 C168 202, 165 212, 169 216 C173 216, 174 202, 171 190 Z" fill="#DC2626" stroke="${INK}" stroke-width="2"/>`
-      : '';
+    const hasDoubleNosebleed = noseHits >= 4 || damagePct >= 80 || isKO;
+    const hasSingleNosebleed = !hasDoubleNosebleed && (noseHits >= 2 || damagePct >= 45);
+    let nosebleed = '';
+    if (hasSingleNosebleed) {
+      nosebleed = `<path d="M166 189 C168 202, 165 213, 169 217 C173 217, 174 202, 171 189 Z" fill="#DC2626" stroke="${INK}" stroke-width="2"/>`;
+    } else if (hasDoubleNosebleed) {
+      nosebleed = `
+        <g>
+          <path d="M153 188 C150 203, 152 216, 156 220 C160 220, 160 203, 158 188 Z" fill="#DC2626" stroke="${INK}" stroke-width="2"/>
+          <path d="M166 189 C169 205, 166 220, 171 224 C175 224, 176 205, 172 189 Z" fill="#DC2626" stroke="${INK}" stroke-width="2"/>
+          <circle cx="155" cy="224" r="3" fill="#DC2626" stroke="${INK}" stroke-width="1.5"/>
+          <circle cx="171" cy="228" r="3.5" fill="#DC2626" stroke="${INK}" stroke-width="1.5"/>
+        </g>
+      `;
+    }
     const nose = `
       <path d="M156 170 C148 188, 174 196, 168 176" fill="${noseColor}" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
       ${nosebleed}

@@ -426,6 +426,12 @@ body.scroll-locked {
   animation: blood-splat 460ms cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
 }
 
+.fx-tooth-fly {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  animation: tooth-fly 650ms cubic-bezier(0.18, 0.88, 0.32, 1) forwards;
+}
+
 /* 하단 전경 UFC MMA 글러브 주먹 */
 .fists-foreground {
   position: absolute;
@@ -991,5 +997,20 @@ kbd {
   100% {
     opacity: 0;
     transform: translate(calc(-50% + var(--bx, 40px) * 1.15), calc(-50% + var(--by, -20px) + 26px)) scale(0.55) rotate(var(--brot, 0deg));
+  }
+}
+
+@keyframes tooth-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.85) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--tx, 90px) * 0.5), calc(-50% + var(--ty, -110px))) scale(1.35) rotate(calc(var(--trot, 480deg) * 0.4));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx, 90px)), calc(-50% + 110px)) scale(0.8) rotate(var(--trot, 480deg));
   }
 }
