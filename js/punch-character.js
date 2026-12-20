@@ -423,35 +423,109 @@
   }
 
   function renderDamageOverlays({ zoneHits, damagePct, isKO }) {
-    const leftRed = (zoneHits.leftCheek || 0) >= 1 || damagePct >= 15;
-    const rightRed = (zoneHits.rightCheek || 0) >= 1 || damagePct >= 15;
-    const leftSwollen = (zoneHits.leftCheek || 0) >= 4 || damagePct >= 55;
-    const rightSwollen = (zoneHits.rightCheek || 0) >= 4 || damagePct >= 55;
+    const leftCheekHits = zoneHits.leftCheek || 0;
+    const rightCheekHits = zoneHits.rightCheek || 0;
     const foreheadHits = zoneHits.forehead || 0;
+    const mouthHits = zoneHits.mouth || 0;
+
+    // 얼굴 전체 벌개짐 (0% -> 100%에 따라 점진적으로 붉어짐)
+    const flushOpacity = isKO ? 0.48 : Number(Math.min(0.45, (damagePct / 100) * 0.45).toFixed(2));
+
+    const leftRed = leftCheekHits >= 1 || damagePct >= 10;
+    const rightRed = rightCheekHits >= 1 || damagePct >= 10;
+    const leftSwollenStage = leftCheekHits >= 6 || damagePct >= 65 ? 2 : leftCheekHits >= 2 || damagePct >= 25 ? 1 : 0;
+    const rightSwollenStage = rightCheekHits >= 6 || damagePct >= 70 ? 2 : rightCheekHits >= 3 || damagePct >= 30 ? 1 : 0;
+
     const foreheadMark = foreheadHits >= 1;
-    const foreheadBruise = foreheadHits >= 2 || damagePct >= 28;
-    const faceBruise = damagePct >= 45 || (zoneHits.leftCheek || 0) >= 3 || (zoneHits.rightCheek || 0) >= 3;
-    const headBleed = foreheadHits >= 2 || damagePct >= 32 || isKO;
-    const leftEarBleed = (zoneHits.leftCheek || 0) >= 2 || damagePct >= 30 || isKO;
-    const rightEarBleed = (zoneHits.rightCheek || 0) >= 2 || damagePct >= 42 || isKO;
-    const foreheadBandage = foreheadHits >= 2 || damagePct >= 25;
-    const cheekBandage = (zoneHits.rightCheek || 0) >= 3 || (zoneHits.leftCheek || 0) >= 3;
+    const foreheadBruise = foreheadHits >= 2 || damagePct >= 24;
+    const faceBruise = damagePct >= 40 || leftCheekHits >= 3 || rightCheekHits >= 3;
+    const headBleed = foreheadHits >= 2 || damagePct >= 28 || isKO;
+    const leftEarBleed = leftCheekHits >= 2 || damagePct >= 26 || isKO;
+    const rightEarBleed = rightCheekHits >= 2 || damagePct >= 38 || isKO;
+    const foreheadBandage = foreheadHits >= 2 || damagePct >= 22;
+    const cheekBandage = rightCheekHits >= 3 || leftCheekHits >= 3;
+
+    // 찢어진 상처 / 꿰맨 자국
+    const cutLeftCheek = leftCheekHits >= 2 || damagePct >= 18;
+    const cutRightTemple = rightCheekHits >= 3 || damagePct >= 36;
+    const cutChin = mouthHits >= 2 || damagePct >= 50;
+    const stitches = damagePct >= 66 || isKO;
+
+    // 종기 / 염증 물집
+    const boil1 = foreheadHits >= 2 || damagePct >= 30;
+    const boil2 = leftCheekHits >= 4 || damagePct >= 52;
+    const boil3 = rightCheekHits >= 5 || damagePct >= 74 || isKO;
+
     const bump1 = foreheadHits >= 2 || damagePct >= 28;
     const bump2 = foreheadHits >= 4 || damagePct >= 54;
     const bump3 = foreheadHits >= 6 || damagePct >= 78 || isKO;
     const dizzyStars = damagePct >= 75 || isKO;
 
     return `
+      <!-- 얼굴 전체 점진적 벌개짐 -->
+      ${flushOpacity > 0 ? `<path d="M68 154 C64 88, 106 58, 160 58 C214 58, 256 88, 252 154 C250 220, 218 264, 160 264 C102 264, 70 220, 68 154 Z" fill="#EF4444" opacity="${flushOpacity}"/>` : ''}
+
       <!-- 볼 붉어짐 (1타부터 즉시 반응) -->
-      ${leftRed ? `<ellipse cx="98" cy="198" rx="22" ry="13" fill="#EF4444" opacity="${(zoneHits.leftCheek || 0) >= 3 ? 0.58 : 0.38}"/>` : ''}
-      ${rightRed ? `<ellipse cx="222" cy="198" rx="22" ry="13" fill="#EF4444" opacity="${(zoneHits.rightCheek || 0) >= 3 ? 0.58 : 0.38}"/>` : ''}
-      ${foreheadMark ? `<ellipse cx="152" cy="100" rx="20" ry="11" fill="#EF4444" opacity="0.38"/>` : ''}
+      ${leftRed ? `<ellipse cx="98" cy="198" rx="24" ry="15" fill="#EF4444" opacity="${leftCheekHits >= 3 ? 0.62 : 0.42}"/>` : ''}
+      ${rightRed ? `<ellipse cx="222" cy="198" rx="24" ry="15" fill="#EF4444" opacity="${rightCheekHits >= 3 ? 0.62 : 0.42}"/>` : ''}
+      ${foreheadMark ? `<ellipse cx="152" cy="100" rx="20" ry="11" fill="#EF4444" opacity="0.4"/>` : ''}
 
       <!-- 이마 · 얼굴 멍 효과 -->
       ${foreheadBruise ? `<ellipse cx="132" cy="96" rx="22" ry="13" transform="rotate(-12 132 96)" fill="#6D28D9" opacity="0.46" stroke="${INK}" stroke-width="2"/>` : ''}
       ${faceBruise ? `
-        <ellipse cx="94" cy="212" rx="18" ry="12" transform="rotate(14 94 212)" fill="#5B21B6" opacity="0.42" stroke="${INK}" stroke-width="2"/>
-        <ellipse cx="224" cy="208" rx="16" ry="11" transform="rotate(-16 224 208)" fill="#6D28D9" opacity="0.42" stroke="${INK}" stroke-width="2"/>
+        <ellipse cx="94" cy="212" rx="18" ry="12" transform="rotate(14 94 212)" fill="#5B21B6" opacity="0.44" stroke="${INK}" stroke-width="2"/>
+        <ellipse cx="224" cy="208" rx="16" ry="11" transform="rotate(-16 224 208)" fill="#6D28D9" opacity="0.44" stroke="${INK}" stroke-width="2"/>
+      ` : ''}
+
+      <!-- 얼굴 · 볼 점진적 부어오름 -->
+      ${leftSwollenStage >= 1 ? `
+        <path d="M64 178 C${leftSwollenStage === 2 ? '36 188, 38 232, 74 234' : '46 190, 48 224, 74 226'}" fill="#F8A58B" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+      ` : ''}
+      ${rightSwollenStage >= 1 ? `
+        <path d="M256 178 C${rightSwollenStage === 2 ? '284 188, 282 232, 246 234' : '274 190, 272 224, 246 226'}" fill="#F8A58B" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+      ` : ''}
+
+      <!-- 찢어진 상처 및 꿰맨 자국 -->
+      ${cutLeftCheek ? `
+        <g>
+          <path d="M84 186 L98 196 L92 204 L106 212" fill="none" stroke="#991B1B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M85 186 L97 195" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      ` : ''}
+      ${cutRightTemple ? `
+        <g>
+          <path d="M220 120 L234 134 L228 140" fill="none" stroke="#991B1B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          ${stitches ? `<path d="M218 128 L228 122 M224 136 L234 128" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>` : ''}
+        </g>
+      ` : ''}
+      ${cutChin ? `
+        <g>
+          <path d="M138 248 Q152 256 168 248" fill="none" stroke="#991B1B" stroke-width="4" stroke-linecap="round"/>
+          ${stitches ? `<path d="M144 246 L146 254 M154 248 L154 256 M163 246 L161 254" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>` : ''}
+        </g>
+      ` : ''}
+
+      <!-- 종기 · 염증 물집 -->
+      ${boil1 ? `
+        <g>
+          <circle cx="198" cy="112" r="9" fill="#EF4444" opacity="0.55"/>
+          <circle cx="198" cy="112" r="6" fill="#FCA5A5" stroke="${INK}" stroke-width="2.5"/>
+          <circle cx="198" cy="112" r="2.2" fill="#FDE047"/>
+        </g>
+      ` : ''}
+      ${boil2 ? `
+        <g>
+          <circle cx="88" cy="226" r="10" fill="#DC2626" opacity="0.5"/>
+          <circle cx="88" cy="226" r="6.5" fill="#FCA5A5" stroke="${INK}" stroke-width="2.5"/>
+          <circle cx="88" cy="226" r="2.4" fill="#FDE047"/>
+        </g>
+      ` : ''}
+      ${boil3 ? `
+        <g>
+          <circle cx="232" cy="224" r="10" fill="#DC2626" opacity="0.55"/>
+          <circle cx="232" cy="224" r="7" fill="#F87171" stroke="${INK}" stroke-width="2.5"/>
+          <circle cx="232" cy="224" r="2.6" fill="#FEF08A"/>
+        </g>
       ` : ''}
 
       <!-- 머리 피 흐름 효과 -->
@@ -475,10 +549,6 @@
           <circle cx="263" cy="221" r="3" fill="#DC2626" stroke="${INK}" stroke-width="1.5"/>
         </g>
       ` : ''}
-
-      <!-- 볼 부어오름 -->
-      ${leftSwollen ? `<path d="M62 184 C44 194, 48 224, 74 226" fill="#F8A58B" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>` : ''}
-      ${rightSwollen ? `<path d="M258 184 C276 194, 272 224, 246 226" fill="#F8A58B" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>` : ''}
 
       <!-- 반창고 -->
       ${foreheadBandage ? `
