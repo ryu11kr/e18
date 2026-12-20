@@ -1,8 +1,8 @@
 (() => {
   const RAGE_STORAGE_KEY = 'bunnopang_rage_v1';
   const MAX_DEBRIS = 420;
-  const ROOM_W = 6.4;
-  const ROOM_D = 6.2;
+  const ROOM_W = 5.75;
+  const ROOM_D = 5.6;
   const ROOM_H = 3.4;
 
   function loadRageStats() {
@@ -80,6 +80,7 @@
         targetLabel: document.getElementById('rage-target-label'),
         weaponDock: document.getElementById('rage-weapon-dock'),
         clearBanner: document.getElementById('rage-clear-banner'),
+        clearCloseBtn: document.getElementById('rage-clear-close-btn'),
         clearResetBtn: document.getElementById('rage-clear-reset-btn'),
         clearHubBtn: document.getElementById('rage-clear-hub-btn'),
       };
@@ -496,7 +497,7 @@
         name: '원목 거실장',
         materialType: 'wood',
         size: [2.0, 0.56, 0.52],
-        pos: [0, 0.28, -2.6],
+        pos: [0, 0.28, -2.35],
         mass: 38,
         buildMesh: (g) => {
           const wood = new THREE.MeshStandardMaterial({ map: this.textures.woodOak, roughness: 0.65 });
@@ -519,7 +520,7 @@
         name: '65인치 OLED TV',
         materialType: 'glass',
         size: [1.65, 0.96, 0.14],
-        pos: [0, 1.06, -2.6],
+        pos: [0, 1.06, -2.35],
         mass: 16,
         buildMesh: (g) => {
           const frameMat = new THREE.MeshStandardMaterial({ color: '#0F172A', metalness: 0.65, roughness: 0.3 });
@@ -550,7 +551,7 @@
         name: '양문형 스텐 냉장고',
         materialType: 'metal',
         size: [1.0, 1.88, 0.72],
-        pos: [-2.45, 0.94, -2.35],
+        pos: [-2.2, 0.94, -2.12],
         mass: 65,
         buildMesh: (g) => {
           const steel = new THREE.MeshStandardMaterial({
@@ -587,7 +588,7 @@
         name: '드럼 세탁기',
         materialType: 'metal',
         size: [0.66, 0.86, 0.62],
-        pos: [-1.45, 0.43, -2.45],
+        pos: [-1.32, 0.43, -2.2],
         mass: 42,
         buildMesh: (g) => {
           const white = new THREE.MeshPhysicalMaterial({
@@ -625,7 +626,7 @@
         name: '전자레인지',
         materialType: 'metal',
         size: [0.54, 0.32, 0.4],
-        pos: [-1.45, 1.04, -2.45],
+        pos: [-1.32, 1.04, -2.2],
         mass: 9,
         throwable: true,
         buildMesh: (g) => {
@@ -650,7 +651,7 @@
         name: '원목 책장 + 책',
         materialType: 'wood',
         size: [0.95, 1.82, 0.38],
-        pos: [-2.7, 0.91, -0.45],
+        pos: [-2.38, 0.91, -0.45],
         mass: 36,
         buildMesh: (g) => {
           const wood = new THREE.MeshStandardMaterial({ map: this.textures.woodOak, roughness: 0.7 });
@@ -694,7 +695,7 @@
         name: '대형 원목 장롱',
         materialType: 'wood',
         size: [1.25, 2.05, 0.62],
-        pos: [2.35, 1.025, -2.35],
+        pos: [2.1, 1.025, -2.12],
         mass: 62,
         buildMesh: (g) => {
           const walnut = new THREE.MeshStandardMaterial({ map: this.textures.woodWalnut, roughness: 0.62 });
@@ -717,7 +718,7 @@
         name: '유리 장식장',
         materialType: 'glass',
         size: [0.85, 1.72, 0.44],
-        pos: [1.35, 0.86, -2.5],
+        pos: [1.2, 0.86, -2.25],
         mass: 32,
         buildMesh: (g) => {
           const frame = new THREE.MeshStandardMaterial({ color: '#1E293B', metalness: 0.7, roughness: 0.3 });
@@ -816,7 +817,7 @@
         name: '컴퓨터 책상',
         materialType: 'wood',
         size: [1.45, 0.76, 0.7],
-        pos: [2.5, 0.38, 0.25],
+        pos: [2.2, 0.38, 0.25],
         mass: 28,
         buildMesh: (g) => {
           const wood = new THREE.MeshStandardMaterial({ map: this.textures.woodWalnut, roughness: 0.6 });
@@ -845,7 +846,7 @@
         name: '듀얼 모니터 PC',
         materialType: 'glass',
         size: [1.25, 0.48, 0.32],
-        pos: [2.5, 1.0, 0.25],
+        pos: [2.2, 1.0, 0.25],
         mass: 11,
         throwable: true,
         buildMesh: (g) => {
@@ -944,7 +945,7 @@
         name: '도자기 화분',
         materialType: 'ceramic',
         size: [0.46, 0.82, 0.46],
-        pos: [-2.45, 0.41, 1.05],
+        pos: [-2.2, 0.41, 1.05],
         mass: 10,
         throwable: true,
         buildMesh: (g) => {
@@ -1045,7 +1046,7 @@
         name: '스탠드 선풍기',
         materialType: 'metal',
         size: [0.44, 1.25, 0.44],
-        pos: [2.25, 0.625, 1.65],
+        pos: [2.0, 0.625, 1.55],
         mass: 6.5,
         throwable: true,
         buildMesh: (g) => {
@@ -1072,7 +1073,7 @@
         name: '크리스탈 화병',
         materialType: 'glass',
         size: [0.28, 0.42, 0.28],
-        pos: [-0.85, 0.77, -2.55],
+        pos: [-0.85, 0.77, -2.3],
         mass: 3.5,
         throwable: true,
         buildMesh: (g) => {
@@ -1119,7 +1120,7 @@
         name: '대형 유리 액자',
         materialType: 'glass',
         size: [0.95, 0.72, 0.08],
-        pos: [-2.65, 1.98, -0.45],
+        pos: [-2.35, 1.98, -0.45],
         mass: 5,
         throwable: true,
         buildMesh: (g) => {
@@ -1171,7 +1172,7 @@
         name: '벽걸이 유리 시계',
         materialType: 'glass',
         size: [0.5, 0.5, 0.08],
-        pos: [-1.55, 2.2, -2.92],
+        pos: [-1.4, 2.2, -2.68],
         mass: 3,
         buildMesh: (g) => {
           const rim = new THREE.Mesh(
@@ -1220,7 +1221,7 @@
         name: '전신 거울',
         materialType: 'glass',
         size: [0.56, 1.68, 0.14],
-        pos: [2.78, 0.84, -1.05],
+        pos: [2.48, 0.84, -0.95],
         mass: 14,
         buildMesh: (g) => {
           const frame = new THREE.Mesh(
@@ -1250,7 +1251,7 @@
         name: '스텐 토스터기',
         materialType: 'metal',
         size: [0.3, 0.22, 0.22],
-        pos: [-2.45, 2.0, -2.35],
+        pos: [-2.2, 2.0, -2.12],
         mass: 3,
         buildMesh: (g) => {
           const steel = new THREE.MeshStandardMaterial({ map: this.textures.steel, metalness: 0.9, roughness: 0.2 });
@@ -1289,7 +1290,7 @@
         name: '도자기 찻잔 세트',
         materialType: 'ceramic',
         size: [0.36, 0.22, 0.26],
-        pos: [0.85, 0.67, -2.55],
+        pos: [0.85, 0.67, -2.3],
         mass: 2.5,
         buildMesh: (g) => {
           const porcelain = new THREE.MeshPhysicalMaterial({ color: '#F8FAFC', roughness: 0.15, clearcoat: 1.0 });
@@ -1311,7 +1312,7 @@
         name: '미니 와인 셀러',
         materialType: 'glass',
         size: [0.52, 0.82, 0.54],
-        pos: [2.5, 0.41, 1.25],
+        pos: [2.2, 0.41, 1.15],
         mass: 24,
         buildMesh: (g) => {
           const body = new THREE.Mesh(
@@ -1618,8 +1619,8 @@
 
       const len = Math.hypot(mx, mz);
       if (len > 0) {
-        this.playerPos.x = Math.max(-2.5, Math.min(2.5, this.playerPos.x + (mx / len) * speed * dt));
-        this.playerPos.z = Math.max(-2.2, Math.min(2.3, this.playerPos.z + (mz / len) * speed * dt));
+        this.playerPos.x = Math.max(-2.2, Math.min(2.2, this.playerPos.x + (mx / len) * speed * dt));
+        this.playerPos.z = Math.max(-2.0, Math.min(2.0, this.playerPos.z + (mz / len) * speed * dt));
       }
 
       // 물리 스텝
@@ -1802,6 +1803,11 @@
       }
       if (this.dom.clearResetBtn) {
         this.dom.clearResetBtn.addEventListener('click', () => this.populateRoom());
+      }
+      if (this.dom.clearCloseBtn) {
+        this.dom.clearCloseBtn.addEventListener('click', () => {
+          if (this.dom.clearBanner) this.dom.clearBanner.hidden = true;
+        });
       }
       if (this.dom.clearHubBtn) {
         this.dom.clearHubBtn.addEventListener('click', () => {

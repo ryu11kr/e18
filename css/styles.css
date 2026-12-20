@@ -1784,6 +1784,7 @@ kbd {
 
 .rage-loading-card,
 .rage-clear-card {
+  position: relative;
   background: var(--surface-card);
   color: var(--ink);
   border: 4px solid var(--ink);
