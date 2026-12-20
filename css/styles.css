@@ -317,12 +317,12 @@ body.scroll-locked {
 }
 
 .inline-name-input {
-  width: 128px;
+  width: 172px;
   border: none;
   background: transparent;
   color: #FFFFFF;
   font-family: var(--font-display);
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   text-align: center;
   outline: none;
   padding: 2px 0;
@@ -331,11 +331,11 @@ body.scroll-locked {
 
 .inline-name-input::placeholder {
   color: rgba(255, 255, 255, 0.92);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
 }
 
 .inline-name-form:focus-within .inline-name-input {
-  width: 124px;
+  width: 164px;
   color: var(--ink);
   cursor: text;
 }
