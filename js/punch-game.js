@@ -1,7 +1,7 @@
 (() => {
   const STORAGE_KEY = 'bunnopang_state_v1';
-  const MAX_HITS = 100;
-  const ROUND_SECONDS = 30;
+  const MAX_HITS = 200;
+  const ROUND_SECONDS = 20;
   const SFX_WORDS = ['퍽!', '딱!', '콰직!', '철썩!', '쾅!', '억!', '아얏!'];
   const PARTICLE_SYMBOLS = ['💦', '⭐', '💥', '💢', '✨'];
 
@@ -67,9 +67,9 @@
   ];
 
   const TAUNT_QUOTES = [
-    '에베베~ 30초 지났지롱! 솜방망이네~ 😜',
+    '에베베~ 20초 지났지롱! 솜방망이네~ 😜',
     '겨우 이 정도야? 내일도 야근이다~ 😏',
-    '시간 초과! 한 대도 제대로 못 치네~ 😜',
+    '시간 초과! 200타도 못 채우네~ 😜',
   ];
 
   function createEmptyZoneHits() {
@@ -387,7 +387,7 @@
       const damagePct = Math.min(100, Math.round((this.state.hits / MAX_HITS) * 100));
 
       if (this.dom.resultBadge) {
-        this.dom.resultBadge.textContent = isKO ? '100타 K.O. 클리어!' : 'TIME OVER!';
+        this.dom.resultBadge.textContent = isKO ? '200타 K.O. 클리어!' : 'TIME OVER!';
         this.dom.resultBadge.classList.toggle('is-ko', isKO);
         this.dom.resultBadge.classList.toggle('is-timeout', !isKO);
       }

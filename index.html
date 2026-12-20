@@ -16,7 +16,7 @@
     <meta property="og:site_name" content="분노팡" />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:title" content="분노팡 — 접속 즉시 스트레스 해소 죽빵 미니게임" />
-    <meta property="og:description" content="설치·로그인 없이 30초 100타 K.O.! 이름·성별·연령대 커스터마이징과 7부위 데미지, 타격음·비명 합성까지 바로 즐기는 무료 스트레스 해소 웹게임." />
+    <meta property="og:description" content="설치·로그인 없이 20초 200타 K.O.! 이름·성별·연령대 커스터마이징과 7부위 데미지, 타격음·비명 합성까지 바로 즐기는 무료 스트레스 해소 웹게임." />
     <meta property="og:url" content="https://e18.uxpwa.com/" />
     <meta property="og:image" content="https://e18.uxpwa.com/icons/icon-512.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -48,7 +48,7 @@
             "alternateName": ["분노팡 죽빵", "e18 스트레스 해소 게임"],
             "url": "https://e18.uxpwa.com/",
             "image": "https://e18.uxpwa.com/icons/icon-512.png",
-            "description": "별도 설치나 로그인 없이 접속 즉시 30초 동안 100타 K.O.에 도전하는 무료 스트레스 해소 아케이드 웹게임. 이름·성별·연령대 6종 커스터마이징과 7부위 누적 데미지, 성별·연령대별 비명 및 타격음 합성을 지원합니다.",
+            "description": "별도 설치나 로그인 없이 접속 즉시 20초 동안 200타 K.O.에 도전하는 무료 스트레스 해소 아케이드 웹게임. 이름·성별·연령대 6종 커스터마이징과 7부위 누적 데미지, 성별·연령대별 비명 및 타격음 합성을 지원합니다.",
             "inLanguage": "ko",
             "applicationCategory": "GameApplication",
             "genre": ["Arcade", "Casual", "Stress Relief"],
@@ -63,7 +63,7 @@
             },
             "featureList": [
               "로그인·설치 없이 접속 즉시 플레이",
-              "30초 제한시간 100타 K.O. 도전",
+              "20초 제한시간 200타 K.O. 도전",
               "이름 입력 및 성별·연령대 6종 캐릭터 커스터마이징",
               "7부위 타격 판정 및 멍·쌍코피·눈물·침·안경·치아 날림 효과",
               "Web Audio API 무지연 타격음 및 6종 성별·연령대 비명 합성",
@@ -78,7 +78,7 @@
                 "name": "분노팡은 어떤 게임인가요?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "분노팡(e18)은 별도 회원가입이나 앱 설치 없이 브라우저에서 바로 즐길 수 있는 무료 스트레스 해소 미니게임입니다. 타격 대상 이름과 성별·연령대를 설정하고 30초 안에 100타 K.O.를 달성하는 죽빵 아케이드 게임을 제공합니다."
+                  "text": "분노팡(e18)은 별도 회원가입이나 앱 설치 없이 브라우저에서 바로 즐길 수 있는 무료 스트레스 해소 미니게임입니다. 타격 대상 이름과 성별·연령대를 설정하고 20초 안에 200타 K.O.를 달성하는 죽빵 아케이드 게임을 제공합니다."
                 }
               },
               {
@@ -121,7 +121,7 @@
         <div class="hud-pill" aria-label="실시간 게임 현황">
           <div class="hud-cell">
             <span class="hud-label">시간</span>
-            <strong id="hud-time" class="hud-value mono">30s</strong>
+            <strong id="hud-time" class="hud-value mono">20s</strong>
           </div>
           <span class="hud-sep" aria-hidden="true">|</span>
           <div class="hud-cell">
@@ -208,13 +208,13 @@
               <g transform="translate(140, 0) scale(-1, 1)">
                 <rect x="34" y="96" width="68" height="34" rx="10" fill="#1A1212" stroke="#1A1212" stroke-width="4" />
                 <rect x="40" y="103" width="56" height="12" rx="4" fill="#B7102A" />
-                <text x="68" y="113" text-anchor="middle" font-family="Jua, sans-serif" font-size="10" fill="#FFFFFF">UFC</text>
                 <path d="M24 58 C22 30, 44 18, 70 18 C96 18, 114 32, 114 58 L110 92 C110 99, 102 104, 94 104 L42 104 C32 104, 24 98, 24 90 Z" fill="#B7102A" stroke="#1A1212" stroke-width="5" stroke-linejoin="round" />
                 <path d="M34 38 C46 28, 86 28, 102 38" fill="none" stroke="#FF5C72" stroke-width="5" stroke-linecap="round" />
                 <path d="M46 26 L46 58 M68 24 L68 58 M90 26 L90 58" stroke="#1A1212" stroke-width="4" stroke-linecap="round" />
                 <path d="M98 54 C118 54, 126 70, 116 86 C110 94, 96 92, 92 82 Z" fill="#D91E3A" stroke="#1A1212" stroke-width="5" stroke-linejoin="round" />
                 <path d="M34 62 Q68 72 96 62" fill="none" stroke="#1A1212" stroke-width="4.5" stroke-linecap="round" />
               </g>
+              <text x="72" y="113" text-anchor="middle" font-family="Jua, sans-serif" font-size="10" fill="#FFFFFF">UFC</text>
             </svg>
           </div>
         </div>

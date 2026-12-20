@@ -20,6 +20,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   overflow-y: auto;
   overflow-x: clip;
@@ -241,6 +245,7 @@ body.scroll-locked {
   font-size: 0.65rem;
   font-weight: 700;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .hud-value {
@@ -338,10 +343,13 @@ body.scroll-locked {
   cursor: crosshair;
   touch-action: manipulation;
   outline: none;
-  padding-bottom: 36px;
+  padding: 0 0 16px;
 }
 
-.face-tremble-wrap {
+.face-tremble-wrap,
+.face-squash-wrap,
+.character-svg-host {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -365,7 +373,8 @@ body.scroll-locked {
 
 .character-svg {
   display: block;
-  width: min(74vw, 296px);
+  width: min(94vw, 440px);
+  max-height: calc(100dvh - 185px);
   height: auto;
   pointer-events: none;
 }
@@ -437,16 +446,21 @@ body.scroll-locked {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -14px;
+  bottom: -18px;
   display: flex;
   justify-content: space-between;
-  padding: 0 8px;
+  padding: 0 6px;
   pointer-events: none;
   z-index: 15;
 }
 
 .mma-fist {
   will-change: transform;
+}
+
+.mma-fist svg {
+  width: clamp(96px, 24vw, 132px);
+  height: auto;
 }
 
 .mma-fist-left svg {
