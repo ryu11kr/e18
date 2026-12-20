@@ -317,22 +317,31 @@ body.scroll-locked {
 }
 
 .inline-name-input {
-  width: 88px;
+  width: 128px;
   border: none;
   background: transparent;
   color: #FFFFFF;
   font-family: var(--font-display);
-  font-size: 1.02rem;
+  font-size: 0.96rem;
   text-align: center;
   outline: none;
   padding: 2px 0;
   cursor: pointer;
 }
 
+.inline-name-input::placeholder {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.88rem;
+}
+
 .inline-name-form:focus-within .inline-name-input {
-  width: 98px;
+  width: 124px;
   color: var(--ink);
   cursor: text;
+}
+
+.inline-name-form:focus-within .inline-name-input::placeholder {
+  color: var(--muted);
 }
 
 .inline-name-save-btn {

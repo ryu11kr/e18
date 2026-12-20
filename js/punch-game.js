@@ -123,7 +123,7 @@
     constructor() {
       const saved = loadSavedState();
       this.state = {
-        name: (saved && saved.name) || '김부장',
+        name: (saved && saved.name) || '',
         gender: (saved && saved.gender) || 'male',
         age: (saved && saved.age) || 'middle',
         totalHits: Number(saved && saved.totalHits) || 0,
@@ -291,7 +291,7 @@
         this.dom.inlineNameForm.addEventListener('submit', (e) => {
           e.preventDefault();
           const raw = this.dom.inlineNameInput ? this.dom.inlineNameInput.value : '';
-          const val = (raw || '').trim() || '김부장';
+          const val = (raw || '').trim();
           this.state.name = val;
           saveState(this.state);
           this.syncCustomizationControls();
@@ -300,7 +300,9 @@
             this.dom.inlineNameInput.blur();
           }
           if (window.e18ShowToast) {
-            window.e18ShowToast(`대상 이름이 '${val}'(으)로 저장되었습니다!`);
+            window.e18ShowToast(
+              val ? `대상 이름이 '${val}'(으)로 저장되었습니다!` : '이름이 비워졌습니다. 이름을 지정하세요!'
+            );
           }
         });
       }
@@ -309,7 +311,7 @@
       if (this.dom.targetNameInput) {
         this.dom.targetNameInput.addEventListener('input', (e) => {
           const val = (e.target.value || '').trim();
-          this.state.name = val || '김부장';
+          this.state.name = val;
           saveState(this.state);
           if (this.dom.inlineNameInput) {
             this.dom.inlineNameInput.value = this.state.name;
@@ -432,9 +434,10 @@
         this.dom.resultBadge.classList.toggle('is-timeout', !isKO);
       }
       if (this.dom.resultTitle) {
+        const displayName = this.state.name || '상대방';
         this.dom.resultTitle.textContent = isKO
-          ? `${this.state.name} 완파!`
-          : `${this.state.name} 약올림 발동!`;
+          ? `${displayName} 완파!`
+          : `${displayName} 약올림 발동!`;
       }
       if (this.dom.resultQuote) {
         this.dom.resultQuote.textContent = `"${this.state.endingQuote}"`;
