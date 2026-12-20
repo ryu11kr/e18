@@ -8,18 +8,18 @@
   };
 
   /**
-   * 0~1 정규화된 얼굴 컨테이너 좌표로 7개 타격 부위 판별
+   * 0~1 정규화된 캐릭터 SVG 좌표로 7개 타격 부위 판별
    */
   function detectHitZone(nx, ny) {
-    if (ny < 0.34) return 'forehead';
-    if (ny >= 0.34 && ny < 0.54) {
-      if (nx < 0.39) return 'leftEye';
-      if (nx > 0.61) return 'rightEye';
+    if (ny < 0.37) return 'forehead';
+    if (ny >= 0.37 && ny < 0.58) {
+      if (nx < 0.44) return 'leftEye';
+      if (nx > 0.56) return 'rightEye';
       return 'nose';
     }
-    if (ny >= 0.54 && ny < 0.72) {
-      if (nx < 0.36) return 'leftCheek';
-      if (nx > 0.64) return 'rightCheek';
+    if (ny >= 0.58 && ny < 0.74) {
+      if (nx < 0.41) return 'leftCheek';
+      if (nx > 0.59) return 'rightCheek';
       return 'nose';
     }
     return 'mouth';
@@ -131,51 +131,97 @@
     `;
   }
 
+  function renderSingleEye({ cx, hits, isLeft, damagePct, isKO, isTaunt }) {
+    if (isKO) {
+      return `
+        <g>
+          <ellipse cx="${cx}" cy="160" rx="25" ry="20" fill="#4C1D95" opacity="0.65" stroke="${INK}" stroke-width="2.5"/>
+          <g stroke="${INK}" stroke-width="6" stroke-linecap="round">
+            <line x1="${cx - 13}" y1="146" x2="${cx + 13}" y2="170"/>
+            <line x1="${cx + 13}" y1="146" x2="${cx - 13}" y2="170"/>
+          </g>
+        </g>
+      `;
+    }
+
+    if (isTaunt) {
+      if (isLeft) {
+        return `<path d="M${cx - 17} 160 Q${cx} 144 ${cx + 17} 160" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>`;
+      }
+      return `
+        <g>
+          <ellipse cx="${cx}" cy="158" rx="16" ry="18" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5"/>
+          <circle cx="${cx - 3}" cy="159" r="7.5" fill="${INK}"/>
+          <circle cx="${cx}" cy="155" r="2.8" fill="#FFFFFF"/>
+        </g>
+      `;
+    }
+
+    // 멍 (블랙아이) 단계별 누적: 1타부터 붉어짐 -> 2타 보라색 멍 -> 4타+ 진한 퉁퉁 부은 멍
+    let bruise = '';
+    if (hits >= 1) {
+      const opacity = hits === 1 ? 0.35 : hits < 4 ? 0.58 : 0.78;
+      const fill = hits === 1 ? '#EF4444' : hits < 4 ? '#7C3AED' : '#4C1D95';
+      const rx = Math.min(28, 19 + hits * 2);
+      const ry = Math.min(23, 15 + hits * 1.5);
+      bruise = `<ellipse cx="${cx}" cy="161" rx="${rx}" ry="${ry}" fill="${fill}" opacity="${opacity}" stroke="${INK}" stroke-width="${hits >= 2 ? 2.5 : 0}"/>`;
+    }
+
+    // 눈 모양 단계별 누적: 0타 멀쩡 -> 1타 충혈 -> 2~3타 반쯤 감긴 찡그림 -> 4타+ 퉁퉁 부어 감김 + 눈물
+    let eyeBody = '';
+    if (hits >= 4) {
+      const dir = isLeft ? 1 : -1;
+      eyeBody = `
+        <g>
+          <ellipse cx="${cx}" cy="160" rx="19" ry="11" fill="#F5B79C" stroke="${INK}" stroke-width="4"/>
+          <path d="M${cx - 14} ${158 - dir * 2} Q${cx} ${165} ${cx + 14} ${158 + dir * 2}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M${cx + (isLeft ? -14 : 14)} 168 C${cx + (isLeft ? -18 : 18)} 178, ${cx + (isLeft ? -10 : 10)} 182, ${cx + (isLeft ? -12 : 12)} 172 Z" fill="#60A5FA" stroke="${INK}" stroke-width="2"/>
+        </g>
+      `;
+    } else if (hits >= 2 || damagePct >= 55) {
+      const dir = isLeft ? 1 : -1;
+      eyeBody = `
+        <g>
+          <ellipse cx="${cx}" cy="159" rx="16" ry="12" fill="#FFF1F2" stroke="${INK}" stroke-width="4.5"/>
+          <circle cx="${cx + (isLeft ? 2 : -2)}" cy="160" r="6" fill="${INK}"/>
+          <path d="M${cx - 16} ${153 - dir * 2} L${cx + 16} ${156 + dir * 2}" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+        </g>
+      `;
+    } else {
+      const pupilOffset = isLeft ? 3 : -3;
+      const bloodshot = hits >= 1
+        ? `<path d="M${cx - 12} 154 L${cx - 5} 157 M${cx + 12} 162 L${cx + 6} 160" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>`
+        : '';
+      eyeBody = `
+        <g>
+          <ellipse cx="${cx}" cy="158" rx="16" ry="18" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5"/>
+          ${bloodshot}
+          <circle cx="${cx + pupilOffset}" cy="159" r="7.5" fill="${INK}"/>
+          <circle cx="${cx + pupilOffset + 3}" cy="155" r="2.8" fill="#FFFFFF"/>
+        </g>
+      `;
+    }
+
+    return `${bruise}${eyeBody}`;
+  }
+
   function renderEyes({ gender, age, zoneHits, damagePct, isKO, isTaunt }) {
-    const leftBruise = (zoneHits.leftEye || 0) >= 4;
-    const rightBruise = (zoneHits.rightEye || 0) >= 4;
-    const isSquint = damagePct >= 55 && !isKO && !isTaunt;
-
-    const leftEye = isKO
-      ? `<g stroke="${INK}" stroke-width="6" stroke-linecap="round">
-           <line x1="102" y1="146" x2="128" y2="170"/>
-           <line x1="128" y1="146" x2="102" y2="170"/>
-         </g>`
-      : isTaunt
-        ? `<path d="M98 160 Q115 144 132 160" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>`
-        : isSquint
-          ? `<path d="M100 158 L128 152 L104 166" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
-          : `<g>
-               <ellipse cx="115" cy="158" rx="16" ry="18" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5"/>
-               <circle cx="118" cy="159" r="7.5" fill="${INK}"/>
-               <circle cx="121" cy="155" r="2.8" fill="#FFFFFF"/>
-             </g>`;
-
-    const rightEye = isKO
-      ? `<g stroke="${INK}" stroke-width="6" stroke-linecap="round">
-           <line x1="192" y1="146" x2="218" y2="170"/>
-           <line x1="218" y1="146" x2="192" y2="170"/>
-         </g>`
-      : isTaunt
-        ? `<g>
-             <ellipse cx="205" cy="158" rx="16" ry="18" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5"/>
-             <circle cx="202" cy="159" r="7.5" fill="${INK}"/>
-             <circle cx="205" cy="155" r="2.8" fill="#FFFFFF"/>
-           </g>`
-        : isSquint
-          ? `<path d="M220 158 L192 152 L216 166" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
-          : `<g>
-               <ellipse cx="205" cy="158" rx="16" ry="18" fill="#FFFFFF" stroke="${INK}" stroke-width="4.5"/>
-               <circle cx="202" cy="159" r="7.5" fill="${INK}"/>
-               <circle cx="205" cy="155" r="2.8" fill="#FFFFFF"/>
-             </g>`;
-
-    const bruiseLeftSvg = leftBruise
-      ? `<ellipse cx="114" cy="162" rx="24" ry="20" fill="#6D28D9" opacity="0.48" stroke="${INK}" stroke-width="2.5"/>`
-      : '';
-    const bruiseRightSvg = rightBruise
-      ? `<ellipse cx="206" cy="162" rx="24" ry="20" fill="#6D28D9" opacity="0.48" stroke="${INK}" stroke-width="2.5"/>`
-      : '';
+    const leftEye = renderSingleEye({
+      cx: 115,
+      hits: zoneHits.leftEye || 0,
+      isLeft: true,
+      damagePct,
+      isKO,
+      isTaunt,
+    });
+    const rightEye = renderSingleEye({
+      cx: 205,
+      hits: zoneHits.rightEye || 0,
+      isLeft: false,
+      damagePct,
+      isKO,
+      isTaunt,
+    });
 
     // 눈썹
     const browY = isTaunt ? 132 : 136;
@@ -204,7 +250,7 @@
       `;
     }
 
-    return `${bruiseLeftSvg}${bruiseRightSvg}${leftEye}${rightEye}${brows}${glasses}`;
+    return `${leftEye}${rightEye}${brows}${glasses}`;
   }
 
   function renderMouthAndFacialDetails({ gender, age, zoneHits, damagePct, isKO, isTaunt }) {
@@ -235,6 +281,7 @@
       : '';
 
     // 입 표현 (평소 뻐드렁니 / 립스틱 / K.O. / 깐죽 약올림)
+    const mouthHits = zoneHits.mouth || 0;
     let mouth = '';
     if (isKO) {
       mouth = `
@@ -256,26 +303,30 @@
         <g>
           <!-- 립스틱 입술 -->
           <path d="M138 224 Q150 214 160 220 Q170 214 182 224 Q160 242 138 224 Z" fill="#E11D48" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-          <rect x="155" y="223" width="10" height="7" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>
+          ${mouthHits < 3 ? `<rect x="155" y="223" width="10" height="7" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="2"/>` : ''}
+          ${mouthHits >= 2 ? `<ellipse cx="144" cy="230" rx="8" ry="5" fill="#FB7185" stroke="${INK}" stroke-width="2.5"/>` : ''}
         </g>
       `;
     } else {
       mouth = `
         <g>
-          <!-- 우스꽝스러운 뻐드렁니 입 -->
+          <!-- 우스꽝스러운 뻐드렁니 입 (3타 이상 시 이빨 1개 빠짐) -->
           <path d="M132 224 Q160 244 188 224 Q160 214 132 224 Z" fill="#7F1D1D" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
           <rect x="148" y="220" width="11" height="12" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>
-          <rect x="161" y="220" width="11" height="12" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>
+          ${mouthHits < 3 ? `<rect x="161" y="220" width="11" height="12" rx="2" fill="#FFFFFF" stroke="${INK}" stroke-width="3"/>` : ''}
+          ${mouthHits >= 1 ? `<ellipse cx="180" cy="231" rx="9" ry="5" fill="#FB7185" stroke="${INK}" stroke-width="2.5"/>` : ''}
         </g>
       `;
     }
 
-    // 코 + 코피
-    const nosebleed = (zoneHits.nose || 0) >= 5 || damagePct >= 50
+    // 코 + 코피 (1타부터 코 빨개짐, 2타부터 코피)
+    const noseHits = zoneHits.nose || 0;
+    const noseColor = noseHits >= 1 ? '#EF4444' : '#F29E74';
+    const nosebleed = noseHits >= 2 || damagePct >= 45
       ? `<path d="M166 190 C168 202, 165 212, 169 216 C173 216, 174 202, 171 190 Z" fill="#DC2626" stroke="${INK}" stroke-width="2"/>`
       : '';
     const nose = `
-      <path d="M156 170 C148 188, 174 196, 168 176" fill="#F29E74" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M156 170 C148 188, 174 196, 168 176" fill="${noseColor}" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
       ${nosebleed}
     `;
 
@@ -286,19 +337,21 @@
   }
 
   function renderDamageOverlays({ zoneHits, damagePct, isKO }) {
-    const leftRed = (zoneHits.leftCheek || 0) >= 2 || damagePct >= 15;
-    const rightRed = (zoneHits.rightCheek || 0) >= 2 || damagePct >= 15;
-    const leftSwollen = (zoneHits.leftCheek || 0) >= 8 || damagePct >= 60;
-    const rightSwollen = (zoneHits.rightCheek || 0) >= 8 || damagePct >= 60;
-    const foreheadBandage = (zoneHits.forehead || 0) >= 3 || damagePct >= 25;
-    const cheekBandage = (zoneHits.rightCheek || 0) >= 5 || (zoneHits.leftCheek || 0) >= 5;
-    const headBump = (zoneHits.forehead || 0) >= 7 || damagePct >= 70;
+    const leftRed = (zoneHits.leftCheek || 0) >= 1 || damagePct >= 15;
+    const rightRed = (zoneHits.rightCheek || 0) >= 1 || damagePct >= 15;
+    const leftSwollen = (zoneHits.leftCheek || 0) >= 4 || damagePct >= 55;
+    const rightSwollen = (zoneHits.rightCheek || 0) >= 4 || damagePct >= 55;
+    const foreheadMark = (zoneHits.forehead || 0) >= 1;
+    const foreheadBandage = (zoneHits.forehead || 0) >= 2 || damagePct >= 25;
+    const cheekBandage = (zoneHits.rightCheek || 0) >= 3 || (zoneHits.leftCheek || 0) >= 3;
+    const headBump = (zoneHits.forehead || 0) >= 4 || damagePct >= 65;
     const dizzyStars = damagePct >= 75 || isKO;
 
     return `
-      <!-- 볼 붉어짐 -->
-      ${leftRed ? `<ellipse cx="98" cy="198" rx="22" ry="13" fill="#EF4444" opacity="0.42"/>` : ''}
-      ${rightRed ? `<ellipse cx="222" cy="198" rx="22" ry="13" fill="#EF4444" opacity="0.42"/>` : ''}
+      <!-- 볼 붉어짐 (1타부터 즉시 반응) -->
+      ${leftRed ? `<ellipse cx="98" cy="198" rx="22" ry="13" fill="#EF4444" opacity="${(zoneHits.leftCheek || 0) >= 3 ? 0.58 : 0.38}"/>` : ''}
+      ${rightRed ? `<ellipse cx="222" cy="198" rx="22" ry="13" fill="#EF4444" opacity="${(zoneHits.rightCheek || 0) >= 3 ? 0.58 : 0.38}"/>` : ''}
+      ${foreheadMark ? `<ellipse cx="152" cy="100" rx="18" ry="10" fill="#EF4444" opacity="0.34"/>` : ''}
 
       <!-- 볼 부어오름 -->
       ${leftSwollen ? `<path d="M62 184 C44 194, 48 224, 74 226" fill="#F8A58B" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>` : ''}

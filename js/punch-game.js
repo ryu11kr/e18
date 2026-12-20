@@ -5,12 +5,57 @@
   const SFX_WORDS = ['퍽!', '딱!', '콰직!', '철썩!', '쾅!'];
 
   const DAMAGE_STAGES = [
-    { min: 0, label: '1단계 · 멀쩡함', lines: ['어디 한 번 쳐보든가~? 😏', '이게 다야? 간지럽네~'] },
-    { min: 16, label: '2단계 · 얼얼함', lines: ['어? 잠깐, 방금 좀 아팠는데?!', '야, 얼굴은 건드리지 마라!'] },
-    { min: 36, label: '3단계 · 반창고 투혼', lines: ['윽... 반창고 붙였잖아!!', '아 진짜 화나네... 그만 쳐!'] },
-    { min: 56, label: '4단계 · 퉁퉁 부음', lines: ['볼이 퉁퉁 부었잖아... 흐엉 😭', '코피 난다... 살려줘...'] },
-    { min: 76, label: '5단계 · 그로기 직전', lines: ['별이 보인다... 어질어질해 😵', '제발... 한 대만 더 맞으면 기절해...'] },
-    { min: 100, label: '6단계 · K.O. 완파!', lines: ['죄송합니다... 제가 다 잘못했습니다... 🏳️'] },
+    {
+      min: 0,
+      label: '1단계 · 멀쩡함',
+      lines: [
+        '어디 한 번 쳐보든가~? 😏',
+        '이게 다야? 간지럽네~',
+        '에베베~ 못 때리지롱 😜',
+        '손가락 느린 거 보소~ 😏',
+      ],
+    },
+    {
+      min: 16,
+      label: '2단계 · 얼얼함',
+      lines: [
+        '어? 잠깐, 방금 좀 아팠는데?!',
+        '야, 얼굴은 건드리지 마라!',
+        '그 정도론 택도 없거든~? 😤',
+      ],
+    },
+    {
+      min: 36,
+      label: '3단계 · 반창고 투혼',
+      lines: [
+        '윽... 반창고 붙였잖아!!',
+        '아 진짜 화나네... 그만 쳐!',
+        '아직 멀쩡하거든?! 덤벼 봐! 💢',
+      ],
+    },
+    {
+      min: 56,
+      label: '4단계 · 퉁퉁 부음',
+      lines: [
+        '볼이 퉁퉁 부었잖아... 흐엉 😭',
+        '코피 난다... 살려줘...',
+        '이거 너무 세게 치는 거 아니야?! 🤕',
+      ],
+    },
+    {
+      min: 76,
+      label: '5단계 · 그로기 직전',
+      lines: [
+        '별이 보인다... 어질어질해 😵',
+        '제발... 한 대만 더 맞으면 기절해...',
+        '잠깐만 타임... 타임 좀 줘... 💫',
+      ],
+    },
+    {
+      min: 100,
+      label: '6단계 · K.O. 완파!',
+      lines: ['죄송합니다... 제가 다 잘못했습니다... 🏳️'],
+    },
   ];
 
   const SURRENDER_QUOTES = [
@@ -90,10 +135,12 @@
         startTimeMs: 0,
         elapsedSec: 0,
         lastSpeechStage: -1,
+        speechIndex: 0,
         endingQuote: '',
       };
 
       this.timerId = null;
+      this.speechTimerId = null;
       this.comboTimerId = null;
       this.resultDelayId = null;
       this.fistTimerLeft = null;
@@ -111,7 +158,21 @@
       this.syncSoundButton();
       this.syncCustomizationControls();
       this.renderAll();
+      this.startSpeechCycle();
       this.maybeShowIosMuteTip();
+    }
+
+    startSpeechCycle() {
+      if (this.speechTimerId) clearInterval(this.speechTimerId);
+      this.speechTimerId = setInterval(() => {
+        if (this.state.phase === 'ko' || this.state.phase === 'timeout') return;
+        const damagePct = Math.min(100, Math.round((this.state.hits / MAX_HITS) * 100));
+        const stage = getDamageStage(damagePct);
+        this.state.speechIndex = (this.state.speechIndex + 1) % stage.lines.length;
+        if (this.dom.speechBubble) {
+          this.dom.speechBubble.textContent = stage.lines[this.state.speechIndex];
+        }
+      }, 3000);
     }
 
     cacheDom() {
@@ -495,8 +556,11 @@
       this.startTimerIfNeeded();
 
       const hitRect = this.dom.faceHitArea.getBoundingClientRect();
-      const nx = Math.min(1, Math.max(0, (clientX - hitRect.left) / Math.max(1, hitRect.width)));
-      const ny = Math.min(1, Math.max(0, (clientY - hitRect.top) / Math.max(1, hitRect.height)));
+      const svgRect = this.dom.characterSvgHost
+        ? this.dom.characterSvgHost.getBoundingClientRect()
+        : hitRect;
+      const nx = Math.min(1, Math.max(0, (clientX - svgRect.left) / Math.max(1, svgRect.width)));
+      const ny = Math.min(1, Math.max(0, (clientY - svgRect.top) / Math.max(1, svgRect.height)));
       const zone = window.PunchCharacter.detectHitZone(nx, ny);
 
       this.state.hits = Math.min(MAX_HITS, this.state.hits + 1);
@@ -641,8 +705,8 @@
           this.dom.speechBubble.textContent = this.state.endingQuote;
         } else if (this.state.lastSpeechStage !== stage.min) {
           this.state.lastSpeechStage = stage.min;
-          const line = stage.lines[Math.floor(Math.random() * stage.lines.length)];
-          this.dom.speechBubble.textContent = line;
+          this.state.speechIndex = 0;
+          this.dom.speechBubble.textContent = stage.lines[0];
         }
       }
 
