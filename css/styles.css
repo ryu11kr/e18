@@ -525,6 +525,39 @@ body.scroll-locked {
   height: auto;
 }
 
+/* PC 데스크톱 전용: 상단 바 잘림 방지 + 얼굴 위치·주먹 크기 독립 조절 */
+@media (min-width: 640px) {
+  .app-shell {
+    height: 100dvh;
+    max-height: 100dvh;
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+
+  .stage-arena {
+    min-height: 0;
+  }
+
+  .face-hit-area {
+    padding: 0 0 42px;
+  }
+
+  .character-svg {
+    width: auto;
+    max-width: 460px;
+    max-height: calc(100dvh - 215px);
+  }
+
+  .fists-foreground {
+    bottom: -22px;
+    padding: 0 14px;
+  }
+
+  .mma-fist svg {
+    width: 156px;
+  }
+}
+
 .mma-fist-left svg {
   animation: fist-guard-left 1.8s ease-in-out infinite;
 }
