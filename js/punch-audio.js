@@ -143,6 +143,47 @@
       this.playPunchNow(ctx, isKO);
     }
 
+    playDodge() {
+      if (!this.enabled) return;
+      const ctx = this.unlock();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (this.noiseBuffer) {
+        const noiseSrc = ctx.createBufferSource();
+        noiseSrc.buffer = this.noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1150, now);
+        filter.frequency.exponentialRampToValueAtTime(320, now + 0.12);
+        filter.Q.setValueAtTime(1.6, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.42, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+        noiseSrc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noiseSrc.start(now);
+        noiseSrc.stop(now + 0.14);
+      }
+
+      const whooshOsc = ctx.createOscillator();
+      const whooshGain = ctx.createGain();
+      whooshOsc.type = 'sine';
+      whooshOsc.frequency.setValueAtTime(420, now);
+      whooshOsc.frequency.exponentialRampToValueAtTime(210, now + 0.11);
+      whooshGain.gain.setValueAtTime(0.12, now);
+      whooshGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      whooshOsc.connect(whooshGain);
+      whooshGain.connect(ctx.destination);
+      whooshOsc.start(now);
+      whooshOsc.stop(now + 0.12);
+    }
+
     playPunchNow(ctx, isKO) {
       const now = ctx.currentTime;
       const punchKeys = isKO

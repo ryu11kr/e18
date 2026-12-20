@@ -3,6 +3,15 @@
   const MAX_HITS = 200;
   const ROUND_SECONDS = 20;
   const SFX_WORDS = ['퍽!', '딱!', '콰직!', '철썩!', '쾅!', '억!', '아얏!'];
+  const DODGE_SFX_WORDS = ['휙!', '쓱!', '피했지롱~', '빗나감!', '아슬아슬!'];
+  const DODGE_QUOTES = [
+    '에베베~ 못 맞췄지롱 😜',
+    '느려~ 너무 느려! 💨',
+    '어딜 때리는 거야~ 😏',
+    '살짝 피했지롱~ 😜',
+  ];
+  const DODGE_CHANCE = 0.13;
+  const DODGE_COOLDOWN_MS = 950;
   const PARTICLE_SYMBOLS = ['💦', '⭐', '💥', '💢', '✨'];
 
   const DAMAGE_STAGES = [
@@ -143,6 +152,8 @@
         hitSeed: 0,
         glassesOff: false,
         endingQuote: '',
+        isDodging: false,
+        lastDodgeAt: 0,
       };
 
       this.timerId = null;
@@ -152,6 +163,8 @@
       this.fistTimerLeft = null;
       this.fistTimerRight = null;
       this.squashTimer = null;
+      this.dodgeTimer = null;
+      this.dodgeResetTimer = null;
       this.lastKeySide = 'right';
 
       this.dom = {};
@@ -551,6 +564,14 @@
         clearTimeout(this.resultDelayId);
         this.resultDelayId = null;
       }
+      if (this.dodgeTimer) {
+        clearTimeout(this.dodgeTimer);
+        this.dodgeTimer = null;
+      }
+      if (this.dodgeResetTimer) {
+        clearTimeout(this.dodgeResetTimer);
+        this.dodgeResetTimer = null;
+      }
 
       if (randomizeTarget) {
         const genders = ['male', 'female'];
@@ -570,6 +591,12 @@
       this.state.lastSpeechStage = -1;
       this.state.glassesOff = false;
       this.state.endingQuote = '';
+      this.state.isDodging = false;
+      this.state.lastDodgeAt = 0;
+
+      if (this.dom.faceSquashWrap) {
+        this.dom.faceSquashWrap.style.transform = '';
+      }
 
       if (this.dom.hudTime) {
         this.dom.hudTime.classList.remove('is-urgent');
@@ -587,6 +614,8 @@
 
     handleGlobalKeydown(e) {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const punchView = document.getElementById('punch-view');
+      if (punchView && punchView.hidden) return;
       if (this.isAnyModalOpen()) return;
 
       const active = document.activeElement;
@@ -622,29 +651,81 @@
       }
 
       e.preventDefault();
-      if (!this.dom.faceHitArea) return;
-      const rect = this.dom.faceHitArea.getBoundingClientRect();
+      const svgEl =
+        this.dom.characterSvgHost && this.dom.characterSvgHost.querySelector('.character-svg');
+      const rect = (svgEl || this.dom.faceHitArea).getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const nx =
         side === 'left'
-          ? 0.24 + Math.random() * 0.2
-          : 0.56 + Math.random() * 0.2;
-      const ny = 0.3 + Math.random() * 0.42;
+          ? 0.3 + Math.random() * 0.16
+          : 0.54 + Math.random() * 0.16;
+      const ny = 0.36 + Math.random() * 0.32;
       this.handlePointerPunch(rect.left + rect.width * nx, rect.top + rect.height * ny);
+    }
+
+    isPointOnCharacter(clientX, clientY) {
+      if (!document.elementsFromPoint) return true;
+      const elements = document.elementsFromPoint(clientX, clientY);
+      return elements.some((el) => {
+        if (!el || !el.closest) return false;
+        const svg = el.closest('.character-svg');
+        return Boolean(svg) && el !== svg;
+      });
     }
 
     handlePointerPunch(clientX, clientY) {
       if (this.state.phase === 'ko' || this.state.phase === 'timeout') return;
 
-      // 첫 터치 시 Web Audio 즉시 잠금 해제 + 30초 타이머 시작
+      const hitRect = this.dom.faceHitArea.getBoundingClientRect();
+      const svgEl =
+        this.dom.characterSvgHost && this.dom.characterSvgHost.querySelector('.character-svg');
+      const svgRect = svgEl
+        ? svgEl.getBoundingClientRect()
+        : this.dom.characterSvgHost
+          ? this.dom.characterSvgHost.getBoundingClientRect()
+          : hitRect;
+      const nx = Math.min(1, Math.max(0, (clientX - svgRect.left) / Math.max(1, svgRect.width)));
+      const ny = Math.min(1, Math.max(0, (clientY - svgRect.top) / Math.max(1, svgRect.height)));
+      const localX = clientX - hitRect.left;
+      const localY = clientY - hitRect.top;
+
+      if (!this.isPointOnCharacter(clientX, clientY)) {
+        if (this.state.phase === 'playing') {
+          window.PunchAudio.unlock();
+          window.PunchAudio.playDodge();
+          this.launchFist(clientX, clientY, nx);
+        }
+        return;
+      }
+
+      // 첫 터치 시 Web Audio 즉시 잠금 해제 + 20초 타이머 시작
       window.PunchAudio.unlock();
       this.startTimerIfNeeded();
 
-      const hitRect = this.dom.faceHitArea.getBoundingClientRect();
-      const svgRect = this.dom.characterSvgHost
-        ? this.dom.characterSvgHost.getBoundingClientRect()
-        : hitRect;
-      const nx = Math.min(1, Math.max(0, (clientX - svgRect.left) / Math.max(1, svgRect.width)));
-      const ny = Math.min(1, Math.max(0, (clientY - svgRect.top) / Math.max(1, svgRect.height)));
+      if (!this.isPointOnCharacter(clientX, clientY)) {
+        if (this.state.phase === 'playing') {
+          window.PunchAudio.unlock();
+          window.PunchAudio.playDodge();
+          this.launchFist(clientX, clientY, nx);
+        }
+        return;
+      }
+
+      // 첫 터치 시 Web Audio 즉시 잠금 해제 + 20초 타이머 시작
+      window.PunchAudio.unlock();
+      this.startTimerIfNeeded();
+
+      const now = performance.now();
+      const canDodge =
+        this.state.hits >= 3 &&
+        this.state.hits < MAX_HITS - 2 &&
+        !this.state.isDodging &&
+        now - this.state.lastDodgeAt >= DODGE_COOLDOWN_MS;
+      if (canDodge && Math.random() < DODGE_CHANCE) {
+        this.triggerDodge(clientX, clientY, localX, localY, nx);
+        return;
+      }
+
       const zone = window.PunchCharacter.detectHitZone(nx, ny);
 
       this.state.hits = Math.min(MAX_HITS, this.state.hits + 1);
@@ -683,8 +764,6 @@
         this.spawnFlyingGlasses(nx);
       }
 
-      const localX = clientX - hitRect.left;
-      const localY = clientY - hitRect.top;
       this.launchFist(clientX, clientY, nx);
       this.triggerTremble(nx);
       this.spawnComicSfx(localX, localY, isKO);
@@ -748,6 +827,10 @@
       }
 
       if (faceSquashWrap) {
+        if (this.dodgeTimer) {
+          clearTimeout(this.dodgeTimer);
+          this.dodgeTimer = null;
+        }
         const tiltDeg = nx < 0.5 ? 9 : -9;
         faceSquashWrap.style.transition = 'transform 55ms ease-out';
         faceSquashWrap.style.transform = `scale(1.08, 0.90) rotate(${tiltDeg}deg)`;
@@ -756,6 +839,79 @@
           faceSquashWrap.style.transition = 'transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1)';
           faceSquashWrap.style.transform = '';
         }, 65);
+      }
+    }
+
+    triggerDodge(clientX, clientY, localX, localY, nx) {
+      this.state.lastDodgeAt = performance.now();
+      this.state.isDodging = true;
+
+      window.PunchAudio.playDodge();
+      this.launchFist(clientX, clientY, nx);
+
+      const dir = nx < 0.5 ? 1 : -1;
+      const { faceSquashWrap } = this.dom;
+      if (faceSquashWrap) {
+        if (this.squashTimer) {
+          clearTimeout(this.squashTimer);
+          this.squashTimer = null;
+        }
+        if (this.dodgeTimer) clearTimeout(this.dodgeTimer);
+        if (this.dodgeResetTimer) clearTimeout(this.dodgeResetTimer);
+
+        faceSquashWrap.style.transition = 'transform 70ms cubic-bezier(0.22, 1, 0.36, 1)';
+        faceSquashWrap.style.transform = `translate(${dir * 34}px, -6px) rotate(${dir * 11}deg) scale(0.96, 1.02)`;
+
+        this.dodgeTimer = setTimeout(() => {
+          faceSquashWrap.style.transition = 'transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+          faceSquashWrap.style.transform = '';
+        }, 210);
+      }
+
+      this.spawnDodgeSfx(localX, localY, dir);
+
+      if (this.dom.speechBubble) {
+        this.dom.speechBubble.textContent =
+          DODGE_QUOTES[Math.floor(Math.random() * DODGE_QUOTES.length)];
+      }
+
+      this.renderCharacter();
+
+      this.dodgeResetTimer = setTimeout(() => {
+        this.state.isDodging = false;
+        if (this.state.phase !== 'ko' && this.state.phase !== 'timeout') {
+          this.renderCharacter();
+        }
+      }, 260);
+    }
+
+    spawnDodgeSfx(localX, localY, dir) {
+      if (!this.dom.fxLayer) return;
+      const el = document.createElement('span');
+      el.className = 'comic-sfx is-dodge';
+      el.textContent = DODGE_SFX_WORDS[Math.floor(Math.random() * DODGE_SFX_WORDS.length)];
+      const jitterRot = dir * (8 + Math.round(Math.random() * 10));
+      el.style.left = `${localX}px`;
+      el.style.top = `${localY}px`;
+      el.style.setProperty('--sfx-rot', `${jitterRot}deg`);
+
+      this.dom.fxLayer.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 460);
+
+      for (let i = 0; i < 2; i += 1) {
+        const p = document.createElement('span');
+        p.className = 'fx-particle';
+        p.textContent = '💨';
+        p.style.left = `${localX}px`;
+        p.style.top = `${localY}px`;
+        p.style.setProperty('--dx', `${dir * (38 + i * 24)}px`);
+        p.style.setProperty('--dy', `${-10 + i * 18}px`);
+        this.dom.fxLayer.appendChild(p);
+        setTimeout(() => {
+          p.remove();
+        }, 500);
       }
     }
 
@@ -870,7 +1026,7 @@
       if (!this.dom.characterSvgHost) return;
       const damagePct = Math.min(100, Math.round((this.state.hits / MAX_HITS) * 100));
       const isKO = this.state.phase === 'ko';
-      const isTaunt = this.state.phase === 'timeout';
+      const isTaunt = this.state.phase === 'timeout' || this.state.isDodging;
 
       this.dom.characterSvgHost.classList.toggle('is-ko-slump', isKO);
       this.dom.characterSvgHost.innerHTML = window.PunchCharacter.renderCharacterSvg({

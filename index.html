@@ -7,16 +7,16 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="theme-color" content="#B7102A" />
-    <meta name="description" content="접속 즉시 스트레스 해소! 대두 만화 캐릭터 죽빵 미니게임 분노팡" />
-    <meta name="keywords" content="분노팡, 죽빵 게임, 스트레스 해소 게임, 무료 웹게임, 미니게임, 직장인 스트레스 해소, 터치 게임, 아케이드 웹앱, PWA 게임, e18" />
+    <meta name="description" content="접속 즉시 스트레스 해소! 죽빵방과 1인칭 실사풍 3D 뿌셔방을 제공하는 무료 스트레스 해소 미니게임 분노팡" />
+    <meta name="keywords" content="분노팡, 죽빵 게임, 뿌셔방, 3D 분노의 방, 스트레스 해소 게임, 무료 웹게임, 미니게임, 직장인 스트레스 해소, 터치 게임, 아케이드 웹앱, PWA 게임, e18" />
     <meta name="author" content="uxpwa" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://e18.uxpwa.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="분노팡" />
     <meta property="og:locale" content="ko_KR" />
-    <meta property="og:title" content="분노팡 — 접속 즉시 스트레스 해소 죽빵 미니게임" />
-    <meta property="og:description" content="설치·로그인 없이 20초 200타 K.O.! 이름·성별·연령대 커스터마이징과 7부위 데미지, 타격음·비명 합성까지 바로 즐기는 무료 스트레스 해소 웹게임." />
+    <meta property="og:title" content="분노팡 — 죽빵방 & 3D 뿌셔방 스트레스 해소 미니게임" />
+    <meta property="og:description" content="설치·로그인 없이 바로 즐기는 스트레스 해소 웹게임! 20초 200타 K.O. 죽빵방과 1인칭 실사풍 3D 가전·가구 파괴 뿌셔방을 지금 바로 플레이하세요." />
     <meta property="og:url" content="https://e18.uxpwa.com/" />
     <meta property="og:image" content="https://e18.uxpwa.com/icons/icon-512.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -106,17 +106,96 @@
       </div>
     </div>
 
-    <div class="app-shell">
+    <!-- 0. 방 선택 허브 (메인 진입 화면) -->
+    <div id="hub-view" class="hub-shell">
+      <header class="hub-header">
+        <div class="hub-brand">
+          <img src="./icons/icon-192.png" alt="분노팡 아이콘" width="44" height="44" class="hub-logo-icon shrink-0" />
+          <div class="hub-brand-text">
+            <h1 class="hub-title">분노팡</h1>
+            <p class="hub-subtitle">접속 즉시 스트레스 해소 아케이드</p>
+          </div>
+        </div>
+        <div class="hub-header-right">
+          <div class="hub-counter-pill" aria-label="누적 스트레스 해소 카운터">
+            <span class="hub-counter-label">누적 해소</span>
+            <strong id="hub-total-stress" class="hub-counter-value mono">0회</strong>
+          </div>
+          <button id="hub-menu-btn" type="button" class="arcade-btn arcade-btn-menu" aria-label="설정 및 앱 안내 열기">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" class="shrink-0" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+            </svg>
+            <span class="hub-menu-label">설정</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="hub-main">
+        <div class="hub-hero-banner">
+          <span class="hub-hero-badge">NO LOGIN · INSTANT PLAY</span>
+          <h2 class="hub-hero-heading">오늘 쌓인 분노, 어느 방에서 풀까요?</h2>
+        </div>
+
+        <div class="hub-grid">
+          <article class="room-card room-card-punch">
+            <div class="room-card-top">
+              <span class="room-badge is-live">PLAYABLE</span>
+              <span class="room-num mono">ROOM 01</span>
+            </div>
+            <div class="room-card-visual" aria-hidden="true">
+              <span class="room-emoji">🥊</span>
+              <span class="room-visual-tag">20초 200타 K.O.</span>
+            </div>
+            <h3 class="room-card-title">1번 방 · 죽빵방</h3>
+            <p class="room-card-desc">사람 때리는 스트레스 해소 · 이름·성별·연령대 커스터마이징 &amp; 20초 200타 K.O.</p>
+            <button id="enter-punch-btn" type="button" class="arcade-btn arcade-btn-primary room-enter-btn" data-room="punch">
+              죽빵방 입장하기 →
+            </button>
+          </article>
+
+          <article class="room-card room-card-rage">
+            <div class="room-card-top">
+              <span class="room-badge is-3d">PLAYABLE · 3D</span>
+              <span class="room-num mono">ROOM 02</span>
+            </div>
+            <div class="room-card-visual is-dark" aria-hidden="true">
+              <span class="room-emoji">💥</span>
+              <span class="room-visual-tag">1인칭 실사풍 3D</span>
+            </div>
+            <h3 class="room-card-title">2번 방 · 뿌셔방</h3>
+            <p class="room-card-desc">폐가전·가구 3D 파괴 · 쇠파이프·야구방망이</p>
+            <button id="enter-rage-btn" type="button" class="arcade-btn arcade-btn-accent room-enter-btn" data-room="rage">
+              뿌셔방 입장하기 →
+            </button>
+          </article>
+        </div>
+      </main>
+
+      <footer class="hub-footer">
+        <span>e18.uxpwa.com · 모바일 터치 &amp; PC 키보드·마우스 지원</span>
+        <button id="hub-guide-btn" type="button" class="hub-footer-link">앱 설치 · 안내</button>
+      </footer>
+    </div>
+
+    <!-- 1. 죽빵방 앱 셸 -->
+    <div id="punch-view" class="app-shell" hidden>
       <!-- 상단 최소 바 -->
       <header class="arcade-topbar">
-        <button id="menu-open-btn" type="button" class="arcade-btn arcade-btn-menu" aria-label="메뉴 및 설정 열기">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" class="shrink-0" aria-hidden="true">
-            <line x1="4" y1="6" x2="20" y2="6" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="18" x2="20" y2="18" />
-          </svg>
-          <span>메뉴·설정</span>
-        </button>
+        <div class="topbar-left">
+          <button id="punch-back-btn" type="button" class="arcade-btn arcade-btn-back" aria-label="방 선택 허브로 돌아가기">
+            ← 방 선택
+          </button>
+          <button id="menu-open-btn" type="button" class="arcade-btn arcade-btn-menu" aria-label="메뉴 및 설정 열기">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" class="shrink-0" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+            </svg>
+            <span class="menu-btn-label">설정</span>
+          </button>
+        </div>
 
         <div class="hud-pill" aria-label="실시간 게임 현황">
           <div class="hud-cell">
@@ -243,6 +322,94 @@
       </main>
     </div>
 
+    <!-- 2. 뿌셔방 (1인칭 실사풍 3D 파괴방) -->
+    <div id="rage-view" class="rage-shell" hidden>
+      <canvas id="rage-canvas" class="rage-canvas" aria-label="3D 분노의 방 화면"></canvas>
+
+      <header class="rage-topbar">
+        <button id="rage-back-btn" type="button" class="rage-hud-btn" aria-label="방 선택 허브로 돌아가기">
+          ← 방 선택
+        </button>
+        <div class="rage-hud-pill" aria-label="3D 파괴 현황">
+          <div class="rage-hud-cell">
+            <span>파괴율</span>
+            <strong id="rage-hud-pct" class="mono">0%</strong>
+          </div>
+          <span class="rage-hud-sep" aria-hidden="true">|</span>
+          <div class="rage-hud-cell">
+            <span>완파</span>
+            <strong id="rage-hud-broken" class="mono">0/30</strong>
+          </div>
+          <span class="rage-hud-sep" aria-hidden="true">|</span>
+          <div class="rage-hud-cell">
+            <span>타격</span>
+            <strong id="rage-hud-hits" class="mono">0</strong>
+          </div>
+        </div>
+        <div class="rage-topbar-right">
+          <button id="rage-sound-btn" type="button" class="rage-hud-icon-btn" aria-label="효과음 켜기/끄기" aria-pressed="true" title="효과음 켜기/끄기">
+            🔊
+          </button>
+          <button id="rage-reset-btn" type="button" class="rage-hud-btn is-accent">
+            새 방 세팅
+          </button>
+        </div>
+      </header>
+
+      <!-- 중앙 조준점 & 타겟 상태 -->
+      <div class="rage-crosshair-wrap" aria-hidden="true">
+        <div id="rage-crosshair" class="rage-crosshair"></div>
+        <div id="rage-target-label" class="rage-target-label" hidden></div>
+      </div>
+
+      <!-- 이동 패드 (모바일 터치 & 클릭 이동 지원) -->
+      <div class="rage-move-pad" aria-label="이동 컨트롤">
+        <button type="button" class="rage-move-btn is-up" data-move="forward" aria-label="앞으로 이동">▲</button>
+        <div class="rage-move-row">
+          <button type="button" class="rage-move-btn" data-move="left" aria-label="왼쪽 이동">◀</button>
+          <button type="button" class="rage-move-btn" data-move="backward" aria-label="뒤로 이동">▼</button>
+          <button type="button" class="rage-move-btn" data-move="right" aria-label="오른쪽 이동">▶</button>
+        </div>
+      </div>
+
+      <div class="rage-controls-hint">
+        드래그: 시점 회전 · 탭/클릭: 타격 · WASD: 이동 · 1~2: 무기 변경
+      </div>
+
+      <!-- 하단 무기 독 2종 -->
+      <nav id="rage-weapon-dock" class="rage-weapon-dock" aria-label="무기 선택">
+        <button type="button" class="rage-weapon-btn is-active" data-weapon="pipe">
+          <span class="rage-weapon-icon" aria-hidden="true">🔧</span>
+          <span class="rage-weapon-name">쇠파이프</span>
+        </button>
+        <button type="button" class="rage-weapon-btn" data-weapon="bat">
+          <span class="rage-weapon-icon" aria-hidden="true">🏏</span>
+          <span class="rage-weapon-name">야구방망이</span>
+        </button>
+      </nav>
+
+      <!-- 3D 엔진 로딩 오버레이 -->
+      <div id="rage-loading" class="rage-loading-overlay" hidden>
+        <div class="rage-loading-card">
+          <span class="spinner" aria-hidden="true"></span>
+          <p id="rage-loading-text">3D 뿌셔방 불러오는 중...</p>
+        </div>
+      </div>
+
+      <!-- 방 완파 축하 배너 -->
+      <div id="rage-clear-banner" class="rage-clear-banner" hidden>
+        <div class="rage-clear-card">
+          <span class="room-badge is-3d">ALL SMASHED!</span>
+          <h3>방 안 가구·가전 100% 완파!</h3>
+          <p>속이 뻥 뚫리셨나요? 새 방을 다시 세팅해 또 부술 수 있습니다.</p>
+          <div class="rage-clear-actions">
+            <button id="rage-clear-reset-btn" type="button" class="arcade-btn arcade-btn-accent">새 방 세팅</button>
+            <button id="rage-clear-hub-btn" type="button" class="arcade-btn arcade-btn-ghost">방 선택으로</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 게임 결과 모달 (클리어 K.O. / 실패 타임오버) -->
     <div id="result-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
       <div class="modal-card arcade-modal result-modal-card">
@@ -280,21 +447,21 @@
         </div>
 
         <div class="menu-modal-body">
-          <!-- 1. 다른 스트레스 해소 게임 전환 -->
+          <!-- 1. 다른 스트레스 해소 방 전환 -->
           <section class="menu-section">
-            <h3>1. 미니게임 선택</h3>
+            <h3>1. 방 선택 · 전환</h3>
             <div class="game-switcher-list">
-              <button type="button" class="game-switch-item is-active" data-game-id="punch">
-                <span class="game-switch-title">1. 죽빵 (얼굴 펀치)</span>
-                <span class="game-switch-badge is-live">플레이 중</span>
+              <button type="button" class="game-switch-item is-active" data-room-switch="punch">
+                <span class="game-switch-title">1번 방 · 죽빵방</span>
+                <span class="game-switch-badge is-live">플레이</span>
               </button>
-              <button type="button" class="game-switch-item" data-game-id="keyboard">
-                <span class="game-switch-title">2. 키보드 샷건 분쇄기</span>
-                <span class="game-switch-badge">예정</span>
+              <button type="button" class="game-switch-item" data-room-switch="rage">
+                <span class="game-switch-title">2번 방 · 뿌셔방 (3D)</span>
+                <span class="game-switch-badge is-live">3D 플레이</span>
               </button>
-              <button type="button" class="game-switch-item" data-game-id="paper">
-                <span class="game-switch-title">3. 야근 서류 갈기갈기</span>
-                <span class="game-switch-badge">예정</span>
+              <button type="button" class="game-switch-item" data-room-switch="hub">
+                <span class="game-switch-title">방 선택 허브로 이동</span>
+                <span class="game-switch-badge">허브</span>
               </button>
             </div>
           </section>
@@ -478,6 +645,9 @@
     <script src="./js/punch-audio.js"></script>
     <script src="./js/punch-character.js"></script>
     <script src="./js/punch-game.js"></script>
+    <script src="./js/rage-audio.js"></script>
+    <script src="./js/rage-textures.js"></script>
+    <script src="./js/rage-room.js"></script>
     <script src="./js/app.js"></script>
   </body>
 </html>
