@@ -698,7 +698,14 @@ body.scroll-locked {
 
 /* 결과 모달 */
 .result-modal-card {
+  position: relative;
   text-align: center;
+}
+
+.result-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
 }
 
 .result-badge {

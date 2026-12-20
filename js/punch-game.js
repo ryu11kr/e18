@@ -210,6 +210,7 @@
         statStageBadge: document.getElementById('stat-stage-badge'),
         statDamageBar: document.getElementById('stat-damage-bar'),
         resultModal: document.getElementById('result-modal'),
+        resultCloseBtn: document.getElementById('result-close-btn'),
         resultBadge: document.getElementById('result-badge'),
         resultTitle: document.getElementById('result-title'),
         resultQuote: document.getElementById('result-quote'),
@@ -250,9 +251,10 @@
 
       if (this.dom.resetFaceBtn) {
         this.dom.resetFaceBtn.addEventListener('click', () => {
+          this.closeResultModal();
           this.resetRound(false);
           if (window.e18ShowToast) {
-            window.e18ShowToast('새 얼굴로 초기화했습니다!');
+            window.e18ShowToast('새 게임을 시작합니다!');
           }
         });
       }
@@ -319,7 +321,19 @@
         });
       }
 
-      // 결과 모달 버튼
+      // 결과 모달 버튼 (닫기 시 K.O./타임오버 얼굴 유지)
+      if (this.dom.resultCloseBtn) {
+        this.dom.resultCloseBtn.addEventListener('click', () => {
+          this.closeResultModal();
+        });
+      }
+      if (this.dom.resultModal) {
+        this.dom.resultModal.addEventListener('click', (e) => {
+          if (e.target === this.dom.resultModal) {
+            this.closeResultModal();
+          }
+        });
+      }
       if (this.dom.resultRematchBtn) {
         this.dom.resultRematchBtn.addEventListener('click', () => {
           this.closeResultModal();
@@ -536,7 +550,7 @@
         e.preventDefault();
         this.resetRound(false);
         if (window.e18ShowToast) {
-          window.e18ShowToast('새 얼굴로 초기화했습니다!');
+          window.e18ShowToast('새 게임을 시작합니다!');
         }
         return;
       } else {

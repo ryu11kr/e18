@@ -153,8 +153,8 @@
               무음 모드 해제 시 타격음이 커집니다
             </div>
           </div>
-          <button id="reset-face-btn" type="button" class="arcade-btn arcade-btn-reset" aria-label="새 얼굴 초기화">
-            새 얼굴
+          <button id="reset-face-btn" type="button" class="arcade-btn arcade-btn-reset" aria-label="새 게임 시작">
+            새 게임
           </button>
         </div>
       </header>
@@ -224,7 +224,8 @@
     <!-- 게임 결과 모달 (클리어 K.O. / 실패 타임오버) -->
     <div id="result-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
       <div class="modal-card arcade-modal result-modal-card">
-        <div id="result-badge" class="result-badge">K.O. CLEAR!</div>
+        <button id="result-close-btn" type="button" class="arcade-close-btn result-close-btn" aria-label="결과 창 닫기">✕</button>
+        <div id="result-badge" class="result-badge">200타 K.O. 클리어!</div>
         <h2 id="result-title" class="result-title">완벽한 죽빵!</h2>
         <p id="result-quote" class="result-quote">"죄송합니다... 제가 다 잘못했습니다..."</p>
         <div class="result-stats-grid">
@@ -346,7 +347,7 @@
                 </li>
                 <li>
                   <span class="key-cap-group"><kbd>R</kbd></span>
-                  <span>새 얼굴 초기화</span>
+                  <span>새 게임 시작</span>
                 </li>
               </ul>
             </div>
