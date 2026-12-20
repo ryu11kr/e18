@@ -196,6 +196,19 @@ body.scroll-locked {
   transform: translateY(2px);
 }
 
+.arcade-icon-btn.is-muted {
+  background: #FEE2E2;
+  color: var(--primary);
+}
+
+#sound-toggle-btn.is-muted #sound-icon-on {
+  display: none;
+}
+
+#sound-toggle-btn:not(.is-muted) #sound-icon-off {
+  display: none;
+}
+
 .topbar-right {
   display: flex;
   align-items: center;
