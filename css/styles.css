@@ -396,13 +396,13 @@ body.scroll-locked {
   flex: 1;
   width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   cursor: crosshair;
   touch-action: manipulation;
   outline: none;
   margin-top: 0;
-  padding: 8px 0 24px;
+  padding: 12px 0 135px;
   z-index: 2;
 }
 
