@@ -1,8 +1,21 @@
 (() => {
+  const VOICE_FILES = {
+    'female-1': './audio/female-1.wav',
+    'female-2': './audio/female-2.wav',
+    'female-3': './audio/female-3.wav',
+    'female-ko': './audio/female-ko.wav',
+    'male-1': './audio/male-1.wav',
+    'male-2': './audio/male-2.wav',
+    'male-3': './audio/male-3.wav',
+    'male-ko': './audio/male-ko.wav',
+  };
+
   class PunchAudioEngine {
     constructor() {
       this.ctx = null;
       this.noiseBuffer = null;
+      this.voiceBuffers = {};
+      this.voicesLoading = false;
       this.enabled = true;
     }
 
@@ -23,7 +36,25 @@
       if (!this.noiseBuffer && this.ctx) {
         this.noiseBuffer = this.createNoiseBuffer(this.ctx, 0.16);
       }
+      this.preloadVoices(this.ctx);
       return this.ctx;
+    }
+
+    preloadVoices(ctx) {
+      if (!ctx || this.voicesLoading) return;
+      this.voicesLoading = true;
+
+      Object.entries(VOICE_FILES).forEach(async ([key, url]) => {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return;
+          const arr = await res.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arr);
+          this.voiceBuffers[key] = decoded;
+        } catch {
+          // 오프라인/미지원 시 조용히 무시
+        }
+      });
     }
 
     unlock() {
@@ -138,10 +169,7 @@
     }
 
     /**
-     * 외부 음원 없이 성별 × 연령대 6종 특성에 맞춘 만화 비명/신음 합성
-     * - 젊은층: 높고 날카로운 "으악/꺄악"
-     * - 중년층: 묵직하고 굵은 "어억/악"
-     * - 노년층: 떨리는 비브라토가 섞인 "아이고/어이구"
+     * 실제 CC0 성우 비명/기합 음원(AudioBuffer) 재생 — 기계음 합성 제거
      */
     playGroan({ gender = 'male', age = 'middle', isKO = false } = {}) {
       if (!this.enabled) return;
@@ -151,98 +179,30 @@
     }
 
     playGroanNow(ctx, { gender = 'male', age = 'middle', isKO = false }) {
-      const PROFILES = {
-        'male:young': { pitch: 185, endRatio: 0.65, f1: 540, f2: 1150, vib: 0, peak: 0.44 },
-        'male:middle': { pitch: 128, endRatio: 0.6, f1: 420, f2: 920, vib: 5, peak: 0.48 },
-        'male:senior': { pitch: 108, endRatio: 0.56, f1: 380, f2: 840, vib: 14, peak: 0.46 },
-        'female:young': { pitch: 350, endRatio: 0.76, f1: 820, f2: 1680, vib: 7, peak: 0.44 },
-        'female:middle': { pitch: 255, endRatio: 0.7, f1: 680, f2: 1380, vib: 6, peak: 0.44 },
-        'female:senior': { pitch: 220, endRatio: 0.64, f1: 600, f2: 1220, vib: 13, peak: 0.44 },
-      };
+      const prefix = gender === 'female' ? 'female' : 'male';
+      const keys = isKO
+        ? [`${prefix}-ko`, `${prefix}-1`]
+        : [`${prefix}-1`, `${prefix}-2`, `${prefix}-3`];
 
-      const prof = PROFILES[`${gender}:${age}`] || PROFILES['male:middle'];
-      const now = ctx.currentTime + 0.042;
-      const isScream = isKO || Math.random() < 0.5;
-      const dur = isKO ? 0.58 : isScream ? 0.25 : 0.16;
-      const startFreq = prof.pitch * (0.94 + Math.random() * 0.12);
-      const peakFreq = isScream && gender === 'female' ? startFreq * 1.2 : startFreq * 1.05;
-      const endFreq = startFreq * (isKO ? prof.endRatio * 0.8 : prof.endRatio);
+      const available = keys.filter((k) => Boolean(this.voiceBuffers[k]));
+      if (available.length === 0) return;
 
-      // 1) 성대 기본음(triangle) + 배음(sawtooth) + 부드러운 로우패스
-      const fundOsc = ctx.createOscillator();
-      fundOsc.type = 'triangle';
-      fundOsc.frequency.setValueAtTime(startFreq, now);
-      fundOsc.frequency.linearRampToValueAtTime(peakFreq, now + dur * 0.2);
-      fundOsc.frequency.exponentialRampToValueAtTime(Math.max(45, endFreq), now + dur);
+      const pickedKey = available[Math.floor(Math.random() * available.length)];
+      const buffer = this.voiceBuffers[pickedKey];
+      if (!buffer) return;
 
-      const harmOsc = ctx.createOscillator();
-      harmOsc.type = 'sawtooth';
-      harmOsc.frequency.setValueAtTime(startFreq, now);
-      harmOsc.frequency.linearRampToValueAtTime(peakFreq, now + dur * 0.2);
-      harmOsc.frequency.exponentialRampToValueAtTime(Math.max(45, endFreq), now + dur);
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
 
-      // 노년층/비명 떨림(비브라토 LFO)
-      if (prof.vib > 0) {
-        const lfo = ctx.createOscillator();
-        const lfoGain = ctx.createGain();
-        lfo.frequency.setValueAtTime(prof.vib, now);
-        lfoGain.gain.setValueAtTime(age === 'senior' ? 12 : 5, now);
-        lfo.connect(lfoGain);
-        lfoGain.connect(fundOsc.frequency);
-        lfoGain.connect(harmOsc.frequency);
-        lfo.start(now);
-        lfo.stop(now + dur + 0.02);
-      }
+      const baseRate = age === 'young' ? 1.12 : age === 'senior' ? 0.86 : 1.0;
+      src.playbackRate.value = baseRate + (Math.random() * 0.08 - 0.04);
 
-      const warmLp = ctx.createBiquadFilter();
-      warmLp.type = 'lowpass';
-      warmLp.frequency.setValueAtTime(prof.f2 * 1.15, now);
-      warmLp.frequency.exponentialRampToValueAtTime(prof.f1 * 1.1, now + dur);
-      warmLp.Q.setValueAtTime(0.8, now);
+      const gain = ctx.createGain();
+      gain.gain.value = isKO ? 0.92 : 0.72;
 
-      const harmGain = ctx.createGain();
-      harmGain.gain.setValueAtTime(0.38, now);
-
-      const voiceGain = ctx.createGain();
-      const peak = isKO ? prof.peak * 1.35 : prof.peak;
-      voiceGain.gain.setValueAtTime(0.001, now);
-      voiceGain.gain.linearRampToValueAtTime(peak, now + 0.024);
-      voiceGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-      fundOsc.connect(warmLp);
-      harmOsc.connect(harmGain);
-      harmGain.connect(warmLp);
-      warmLp.connect(voiceGain);
-      voiceGain.connect(ctx.destination);
-
-      fundOsc.start(now);
-      harmOsc.start(now);
-      fundOsc.stop(now + dur + 0.02);
-      harmOsc.stop(now + dur + 0.02);
-
-      // 2) 사람 숨소리/호흡 노이즈 레이어 (기계음 느낌 중화)
-      if (this.noiseBuffer) {
-        const breathSrc = ctx.createBufferSource();
-        breathSrc.buffer = this.noiseBuffer;
-        breathSrc.loop = true;
-
-        const breathFilter = ctx.createBiquadFilter();
-        breathFilter.type = 'bandpass';
-        breathFilter.frequency.setValueAtTime(prof.f2, now);
-        breathFilter.Q.setValueAtTime(1.4, now);
-
-        const breathGain = ctx.createGain();
-        breathGain.gain.setValueAtTime(0.001, now);
-        breathGain.gain.linearRampToValueAtTime(peak * 0.28, now + 0.02);
-        breathGain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.85);
-
-        breathSrc.connect(breathFilter);
-        breathFilter.connect(breathGain);
-        breathGain.connect(ctx.destination);
-
-        breathSrc.start(now);
-        breathSrc.stop(now + dur + 0.01);
-      }
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(ctx.currentTime + 0.03);
     }
   }
 

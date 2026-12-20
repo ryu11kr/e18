@@ -23,6 +23,14 @@ const APP_SHELL = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
+  "./audio/female-1.wav",
+  "./audio/female-2.wav",
+  "./audio/female-3.wav",
+  "./audio/female-ko.wav",
+  "./audio/male-1.wav",
+  "./audio/male-2.wav",
+  "./audio/male-3.wav",
+  "./audio/male-ko.wav",
 ];
 
 self.addEventListener("install", (event) => {
