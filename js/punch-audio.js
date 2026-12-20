@@ -28,10 +28,9 @@
 
     unlock() {
       const ctx = this.ensureContext();
-      if (!ctx) return Promise.resolve(null);
+      if (!ctx) return null;
 
-      // iOS Safari WebKit 무음 1샘플 버퍼 재생으로 오디오 세션 즉시 활성화
-      if (ctx.state === 'suspended') {
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
         try {
           const silent = ctx.createBuffer(1, 1, 22050);
           const src = ctx.createBufferSource();
@@ -41,23 +40,9 @@
         } catch {
           // ignore
         }
-        return ctx.resume().then(() => ctx).catch(() => ctx);
+        ctx.resume().catch(() => {});
       }
-      return Promise.resolve(ctx);
-    }
-
-    runWithUnlockedContext(fn) {
-      const ctx = this.ensureContext();
-      if (!ctx) return;
-      if (ctx.state === 'running') {
-        fn(ctx);
-        return;
-      }
-      this.unlock().then((readyCtx) => {
-        if (readyCtx && readyCtx.state === 'running') {
-          fn(readyCtx);
-        }
-      });
+      return ctx;
     }
 
     createNoiseBuffer(ctx, durationSec) {
@@ -72,7 +57,9 @@
 
     playPunch(isKO = false) {
       if (!this.enabled) return;
-      this.runWithUnlockedContext((ctx) => this.playPunchNow(ctx, isKO));
+      const ctx = this.unlock();
+      if (!ctx) return;
+      this.playPunchNow(ctx, isKO);
     }
 
     playPunchNow(ctx, isKO) {
@@ -158,7 +145,9 @@
      */
     playGroan({ gender = 'male', age = 'middle', isKO = false } = {}) {
       if (!this.enabled) return;
-      this.runWithUnlockedContext((ctx) => this.playGroanNow(ctx, { gender, age, isKO }));
+      const ctx = this.unlock();
+      if (!ctx) return;
+      this.playGroanNow(ctx, { gender, age, isKO });
     }
 
     playGroanNow(ctx, { gender = 'male', age = 'middle', isKO = false }) {
