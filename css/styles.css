@@ -303,26 +303,40 @@ body.scroll-locked {
 .inline-name-form {
   display: inline-flex;
   align-items: center;
-  background: var(--surface);
+  background: var(--ink);
   border: 3px solid var(--ink);
   border-radius: 999px;
-  padding: 2px 3px 2px 12px;
+  padding: 2px 12px;
   gap: 4px;
+  transition: background-color 120ms ease, padding 120ms ease;
+}
+
+.inline-name-form:focus-within {
+  background: var(--surface);
+  padding: 2px 3px 2px 12px;
 }
 
 .inline-name-input {
-  width: 98px;
+  width: 88px;
   border: none;
   background: transparent;
-  color: var(--ink);
+  color: #FFFFFF;
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 1.02rem;
   text-align: center;
   outline: none;
   padding: 2px 0;
+  cursor: pointer;
+}
+
+.inline-name-form:focus-within .inline-name-input {
+  width: 98px;
+  color: var(--ink);
+  cursor: text;
 }
 
 .inline-name-save-btn {
+  display: none;
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--ink);
@@ -332,6 +346,12 @@ body.scroll-locked {
   padding: 3px 10px;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.inline-name-form:focus-within .inline-name-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .inline-name-save-btn:active {
