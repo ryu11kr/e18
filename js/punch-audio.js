@@ -19,8 +19,10 @@
     constructor() {
       this.ctx = null;
       this.noiseBuffer = null;
+      this.rawBuffers = {};
       this.voiceBuffers = {};
       this.voicesLoading = false;
+      this.decodingKeys = new Set();
       this.enabled = true;
     }
 
@@ -41,25 +43,68 @@
       if (!this.noiseBuffer && this.ctx) {
         this.noiseBuffer = this.createNoiseBuffer(this.ctx, 0.16);
       }
-      this.preloadVoices(this.ctx);
+      this.preloadVoices();
+      this.decodeAvailable(this.ctx);
       return this.ctx;
     }
 
-    preloadVoices(ctx) {
-      if (!ctx || this.voicesLoading) return;
+    preloadVoices() {
+      if (this.voicesLoading) return;
       this.voicesLoading = true;
 
-      Object.entries(VOICE_FILES).forEach(async ([key, url]) => {
+      const entries = Object.entries(VOICE_FILES);
+      const total = entries.length;
+      let loaded = 0;
+
+      const emitProgress = () => {
+        const pct = Math.min(100, Math.round((loaded / total) * 100));
+        window.dispatchEvent(
+          new CustomEvent('punch-audio-progress', {
+            detail: { loaded, total, pct },
+          })
+        );
+      };
+
+      emitProgress();
+
+      entries.forEach(async ([key, url]) => {
         try {
           const res = await fetch(url);
-          if (!res.ok) return;
-          const arr = await res.arrayBuffer();
-          const decoded = await ctx.decodeAudioData(arr);
-          this.voiceBuffers[key] = decoded;
+          if (res.ok) {
+            this.rawBuffers[key] = await res.arrayBuffer();
+            if (this.ctx) {
+              this.decodeOne(this.ctx, key);
+            }
+          }
         } catch {
           // 오프라인/미지원 시 조용히 무시
+        } finally {
+          loaded += 1;
+          emitProgress();
         }
       });
+    }
+
+    decodeAvailable(ctx) {
+      if (!ctx) return;
+      Object.keys(this.rawBuffers).forEach((key) => {
+        this.decodeOne(ctx, key);
+      });
+    }
+
+    async decodeOne(ctx, key) {
+      if (!ctx || this.voiceBuffers[key] || this.decodingKeys.has(key)) return;
+      const raw = this.rawBuffers[key];
+      if (!raw) return;
+      this.decodingKeys.add(key);
+      try {
+        const decoded = await ctx.decodeAudioData(raw.slice(0));
+        this.voiceBuffers[key] = decoded;
+      } catch {
+        // ignore decode error
+      } finally {
+        this.decodingKeys.delete(key);
+      }
     }
 
     unlock() {

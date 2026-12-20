@@ -296,6 +296,39 @@ body.scroll-locked {
   animation: stage-shake 170ms linear;
 }
 
+.preload-bar {
+  width: min(92%, 340px);
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  z-index: 6;
+}
+
+.preload-bar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.preload-track {
+  height: 8px;
+  background: var(--surface-card);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.preload-fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width 120ms ease;
+}
+
 .stage-header {
   width: 100%;
   display: flex;

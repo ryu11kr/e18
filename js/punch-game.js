@@ -161,6 +161,7 @@
       this.cacheDom();
       this.bindEvents();
       window.PunchAudio.setEnabled(this.state.soundEnabled);
+      window.PunchAudio.preloadVoices();
       this.syncSoundButton();
       this.syncCustomizationControls();
       this.renderAll();
@@ -184,6 +185,10 @@
     cacheDom() {
       this.dom = {
         stageArena: document.getElementById('stage-arena'),
+        preloadBar: document.getElementById('preload-bar'),
+        preloadText: document.getElementById('preload-text'),
+        preloadPct: document.getElementById('preload-pct'),
+        preloadFill: document.getElementById('preload-fill'),
         faceHitArea: document.getElementById('face-hit-area'),
         faceTrembleWrap: document.getElementById('face-tremble-wrap'),
         faceSquashWrap: document.getElementById('face-squash-wrap'),
@@ -235,6 +240,23 @@
       };
       document.addEventListener('touchstart', earlyUnlock, { passive: true });
       document.addEventListener('touchend', earlyUnlock, { passive: true });
+
+      window.addEventListener('punch-audio-progress', (e) => {
+        const { pct } = e.detail || { pct: 100 };
+        if (!this.dom.preloadBar) return;
+        if (pct < 100) {
+          this.dom.preloadBar.hidden = false;
+          if (this.dom.preloadPct) this.dom.preloadPct.textContent = `${pct}%`;
+          if (this.dom.preloadFill) this.dom.preloadFill.style.width = `${pct}%`;
+        } else {
+          if (this.dom.preloadText) this.dom.preloadText.textContent = '사운드 준비 완료!';
+          if (this.dom.preloadPct) this.dom.preloadPct.textContent = '100%';
+          if (this.dom.preloadFill) this.dom.preloadFill.style.width = '100%';
+          setTimeout(() => {
+            if (this.dom.preloadBar) this.dom.preloadBar.hidden = true;
+          }, 500);
+        }
+      });
 
       if (this.dom.faceHitArea) {
         this.dom.faceHitArea.addEventListener('pointerdown', (e) => {

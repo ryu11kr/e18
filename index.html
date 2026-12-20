@@ -162,6 +162,17 @@
 
       <!-- 메인 죽빵 스테이지 -->
       <main id="stage-arena" class="stage-arena" aria-label="분노팡 죽빵 스테이지">
+        <!-- 초기 사운드 로딩 진행 바 (완료 시 자동 숨김) -->
+        <div id="preload-bar" class="preload-bar" role="status" aria-live="polite" hidden>
+          <div class="preload-bar-row">
+            <span id="preload-text">타격음·비명 로딩 중...</span>
+            <strong id="preload-pct" class="mono">0%</strong>
+          </div>
+          <div class="preload-track" aria-hidden="true">
+            <div id="preload-fill" class="preload-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
         <!-- 상단: 타격 대상 이름 입력 + 말풍선 -->
         <div class="stage-header">
           <div class="target-tag-row">
