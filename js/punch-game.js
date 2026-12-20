@@ -138,6 +138,7 @@
         lastSpeechStage: -1,
         speechIndex: 0,
         hitSeed: 0,
+        glassesOff: false,
         endingQuote: '',
       };
 
@@ -297,6 +298,7 @@
         this.dom.genderGroup.querySelectorAll('[data-gender]').forEach((btn) => {
           btn.addEventListener('click', () => {
             this.state.gender = btn.getAttribute('data-gender') || 'male';
+            this.state.glassesOff = false;
             saveState(this.state);
             this.syncCustomizationControls();
             this.renderCharacter();
@@ -309,6 +311,7 @@
         this.dom.ageGroup.querySelectorAll('[data-age]').forEach((btn) => {
           btn.addEventListener('click', () => {
             this.state.age = btn.getAttribute('data-age') || 'middle';
+            this.state.glassesOff = false;
             saveState(this.state);
             this.syncCustomizationControls();
             this.renderCharacter();
@@ -487,6 +490,7 @@
       this.state.phase = 'idle';
       this.state.elapsedSec = 0;
       this.state.lastSpeechStage = -1;
+      this.state.glassesOff = false;
       this.state.endingQuote = '';
 
       if (this.dom.hudTime) {
@@ -588,9 +592,23 @@
         });
       }
 
+      const wearingGlasses =
+        (this.state.gender === 'male' && this.state.age === 'middle') ||
+        (this.state.gender === 'female' && this.state.age === 'senior');
+      const eyeOrNoseHit = zone === 'leftEye' || zone === 'rightEye' || zone === 'nose';
+      if (
+        wearingGlasses &&
+        !this.state.glassesOff &&
+        (this.state.hits >= 3 || (eyeOrNoseHit && this.state.hits >= 2))
+      ) {
+        this.state.glassesOff = true;
+        this.spawnFlyingGlasses(nx);
+      }
+
       this.launchFist(clientX, clientY, nx);
       this.triggerTremble(nx);
       this.spawnComicSfx(clientX - hitRect.left, clientY - hitRect.top, isKO);
+      this.spawnBloodSplatter(clientX - hitRect.left, clientY - hitRect.top, nx, isKO);
 
       saveState(this.state);
 
@@ -690,6 +708,58 @@
       }
     }
 
+    spawnFlyingGlasses(nx) {
+      if (!this.dom.fxLayer) return;
+      const isFemaleSenior = this.state.gender === 'female' && this.state.age === 'senior';
+      const el = document.createElement('div');
+      el.className = 'fx-glasses-fly';
+      const flyX = nx < 0.5 ? 190 : -190;
+      const spin = nx < 0.5 ? 520 : -520;
+      el.style.setProperty('--fly-x', `${flyX}px`);
+      el.style.setProperty('--fly-rot', `${spin}deg`);
+      el.innerHTML = isFemaleSenior
+        ? `<svg width="128" height="44" viewBox="0 0 128 44" aria-hidden="true">
+             <circle cx="28" cy="22" r="18" fill="#FFFFFF" fill-opacity="0.25" stroke="#5B4636" stroke-width="4.5"/>
+             <circle cx="100" cy="22" r="18" fill="#FFFFFF" fill-opacity="0.25" stroke="#5B4636" stroke-width="4.5"/>
+             <path d="M46 20 Q64 14 82 20" fill="none" stroke="#5B4636" stroke-width="4"/>
+           </svg>`
+        : `<svg width="136" height="46" viewBox="0 0 136 46" aria-hidden="true">
+             <rect x="4" y="4" width="50" height="36" rx="8" fill="#FFFFFF" fill-opacity="0.25" stroke="#1A1212" stroke-width="5.5"/>
+             <rect x="82" y="4" width="50" height="36" rx="8" fill="#FFFFFF" fill-opacity="0.25" stroke="#1A1212" stroke-width="5.5"/>
+             <line x1="54" y1="20" x2="82" y2="20" stroke="#1A1212" stroke-width="5.5"/>
+           </svg>`;
+      this.dom.fxLayer.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 720);
+    }
+
+    spawnBloodSplatter(localX, localY, nx, isKO) {
+      if (!this.dom.fxLayer) return;
+      const dropCount = isKO ? 14 : 4 + Math.floor(Math.random() * 4);
+      const biasDir = nx < 0.5 ? 1 : -1;
+      for (let i = 0; i < dropCount; i += 1) {
+        const drop = document.createElement('span');
+        drop.className = 'fx-blood';
+        const size = (isKO ? 8 : 5) + Math.floor(Math.random() * 8);
+        const angle = (Math.random() - 0.5) * Math.PI * 1.4;
+        const speed = (isKO ? 95 : 42) + Math.random() * 68;
+        const dx = Math.round(Math.cos(angle) * speed * biasDir + (Math.random() * 30 - 15));
+        const dy = Math.round(Math.sin(angle) * speed - 18);
+        drop.style.width = `${size}px`;
+        drop.style.height = `${Math.round(size * 1.25)}px`;
+        drop.style.left = `${localX}px`;
+        drop.style.top = `${localY}px`;
+        drop.style.setProperty('--bx', `${dx}px`);
+        drop.style.setProperty('--by', `${dy}px`);
+        drop.style.setProperty('--brot', `${Math.round(Math.random() * 360)}deg`);
+        this.dom.fxLayer.appendChild(drop);
+        setTimeout(() => {
+          drop.remove();
+        }, 480);
+      }
+    }
+
     renderCharacter() {
       if (!this.dom.characterSvgHost) return;
       const damagePct = Math.min(100, Math.round((this.state.hits / MAX_HITS) * 100));
@@ -705,6 +775,7 @@
         isKO,
         isTaunt,
         hitSeed: this.state.hitSeed,
+        glassesOff: this.state.glassesOff,
       });
     }
 

@@ -241,7 +241,7 @@
     return `${bruise}${eyeBody}${tears}`;
   }
 
-  function renderEyes({ gender, age, zoneHits, damagePct, isKO, isTaunt, hitSeed = 0 }) {
+  function renderEyes({ gender, age, zoneHits, damagePct, isKO, isTaunt, hitSeed = 0, glassesOff = false }) {
     const leftEye = renderSingleEye({
       cx: 115,
       hits: zoneHits.leftEye || 0,
@@ -268,9 +268,9 @@
       <path d="M186 ${browY + 2} Q205 ${browY - (isTaunt ? 14 : 10)} 226 ${browY + 4}" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
     `;
 
-    // 안경 (남자 중년 / 여자 노년)
+    // 안경 (남자 중년 / 여자 노년 — 날아가기 전까지만 표시)
     let glasses = '';
-    if (gender === 'male' && age === 'middle') {
+    if (!glassesOff && gender === 'male' && age === 'middle') {
       glasses = `
         <g>
           <rect x="88" y="138" width="54" height="40" rx="8" fill="#FFFFFF" fill-opacity="0.16" stroke="${INK}" stroke-width="6"/>
@@ -278,7 +278,7 @@
           <line x1="142" y1="154" x2="178" y2="154" stroke="${INK}" stroke-width="6"/>
         </g>
       `;
-    } else if (gender === 'female' && age === 'senior') {
+    } else if (!glassesOff && gender === 'female' && age === 'senior') {
       glasses = `
         <g>
           <circle cx="115" cy="158" r="24" fill="#FFFFFF" fill-opacity="0.15" stroke="#5B4636" stroke-width="4.5"/>
@@ -459,7 +459,7 @@
   }
 
   function renderCharacterSvg(state) {
-    const { gender, age, zoneHits, damagePct, isKO, isTaunt, hitSeed = 0 } = state;
+    const { gender, age, zoneHits, damagePct, isKO, isTaunt, hitSeed = 0, glassesOff = false } = state;
     const skin = SKIN_TONES[age] || SKIN_TONES.middle;
     const messy = damagePct >= 45 || isKO;
 
@@ -487,7 +487,7 @@
         ${renderDamageOverlays({ zoneHits, damagePct, isKO })}
 
         <!-- 눈 / 안경 / 멍 / 대각선 붉은 빗금 / 눈물 -->
-        ${renderEyes({ gender, age, zoneHits, damagePct, isKO, isTaunt, hitSeed })}
+        ${renderEyes({ gender, age, zoneHits, damagePct, isKO, isTaunt, hitSeed, glassesOff })}
 
         <!-- 입 / 침 / 코 / 수염 / 주름 -->
         ${renderMouthAndFacialDetails({ gender, age, zoneHits, damagePct, isKO, isTaunt })}

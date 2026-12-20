@@ -409,6 +409,23 @@ body.scroll-locked {
   animation: fx-fly 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.fx-glasses-fly {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  animation: glasses-fly 680ms cubic-bezier(0.18, 0.85, 0.32, 1) forwards;
+}
+
+.fx-blood {
+  position: absolute;
+  border-radius: 50% 50% 50% 20%;
+  background: #DC2626;
+  border: 2px solid var(--ink);
+  transform: translate(-50%, -50%) rotate(var(--brot, 0deg));
+  animation: blood-splat 460ms cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+}
+
 /* 하단 전경 UFC MMA 글러브 주먹 */
 .fists-foreground {
   position: absolute;
@@ -944,5 +961,35 @@ kbd {
   100% {
     opacity: 0;
     transform: translate(calc(-50% + var(--dx, 30px)), calc(-50% + var(--dy, -30px))) scale(1.25);
+  }
+}
+
+@keyframes glasses-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--fly-x, 140px) * 0.45), calc(-50% - 75px)) scale(1.2) rotate(calc(var(--fly-rot, 360deg) * 0.4));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--fly-x, 180px)), calc(-50% + 90px)) scale(0.7) rotate(var(--fly-rot, 520deg));
+  }
+}
+
+@keyframes blood-splat {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.6) rotate(var(--brot, 0deg));
+  }
+  65% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--bx, 40px)), calc(-50% + var(--by, -20px))) scale(1.1) rotate(var(--brot, 0deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--bx, 40px) * 1.15), calc(-50% + var(--by, -20px) + 26px)) scale(0.55) rotate(var(--brot, 0deg));
   }
 }
