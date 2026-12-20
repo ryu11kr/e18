@@ -425,8 +425,6 @@
         this.dom.soundToggleBtn.setAttribute('aria-pressed', String(on));
         this.dom.soundToggleBtn.classList.toggle('is-muted', !on);
       }
-      if (this.dom.soundIconOn) this.dom.soundIconOn.hidden = !on;
-      if (this.dom.soundIconOff) this.dom.soundIconOff.hidden = on;
     }
 
     syncCustomizationControls() {
