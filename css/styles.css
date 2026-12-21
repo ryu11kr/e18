@@ -27,6 +27,7 @@
 html {
   overflow-y: auto;
   overflow-x: clip;
+  touch-action: pan-y;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -47,6 +48,7 @@ body {
 body.is-game-locked {
   height: 100dvh;
   overflow: hidden;
+  touch-action: none;
 }
 
 html.scroll-locked,

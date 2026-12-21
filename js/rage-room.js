@@ -1,9 +1,9 @@
 (() => {
   const RAGE_STORAGE_KEY = 'bunnopang_rage_v1';
   const MAX_DEBRIS = 420;
-  const ROOM_W = 5.75;
-  const ROOM_D = 5.6;
-  const ROOM_H = 3.4;
+  const ROOM_W = 5.175;
+  const ROOM_D = 5.04;
+  const ROOM_H = 3.06;
 
   function loadRageStats() {
     try {
@@ -46,7 +46,7 @@
 
       this.yaw = 0;
       this.pitch = -0.06;
-      this.playerPos = { x: 0, y: 1.55, z: 2.0 };
+      this.playerPos = { x: 0, y: 1.55, z: 1.8 };
       this.moveKeys = { forward: false, backward: false, left: false, right: false };
 
       this.swingAnim = { active: false, t: 0, duration: 0.24, weapon: 'pipe' };
@@ -262,11 +262,11 @@
       this.scene.add(mainSpot.target);
 
       const fillLeft = new THREE.PointLight('#BAE6FD', 8, 10, 1.5);
-      fillLeft.position.set(-3.2, 2.8, -1.8);
+      fillLeft.position.set(-2.4, 2.5, -1.6);
       this.scene.add(fillLeft);
 
       const fillRight = new THREE.PointLight('#FED7AA', 8, 10, 1.5);
-      fillRight.position.set(3.2, 2.8, -1.5);
+      fillRight.position.set(2.4, 2.5, -1.4);
       this.scene.add(fillRight);
     }
 
@@ -352,11 +352,11 @@
       this.swingAnim.active = false;
       this.punchZoom = 0;
       this.shakeTime = 0;
-      this.playerPos = { x: 0, y: 1.55, z: 2.0 };
+      this.playerPos = { x: 0, y: 1.55, z: 1.8 };
       this.yaw = 0;
       this.pitch = -0.06;
 
-      // 컴팩트한 방 안에 22종 실사풍 가구·가전·소품 빽빽하게 배치
+      // 컴팩트한 방 안에 20종 실사풍 가구·가전·소품 배치
       this.addPropTvCabinet();
       this.addPropOledTv();
       this.addPropFridge();
@@ -370,23 +370,13 @@
       this.addPropDesk();
       this.addPropDualMonitorPc();
       this.addPropSwivelChair();
-      this.addPropFloorLamp();
       this.addPropCeramicPot();
       this.addPropAirPurifier();
-      this.addPropCoffeeMaker();
       this.addPropSpeakerPair();
-      this.addPropStandingFan();
       this.addPropGlassVase();
-      this.addPropMiniSafe();
-      this.addPropFramedArt();
       this.addPropLaptop();
-      this.addPropWallClock();
       this.addPropRobotVacuum();
       this.addPropFullMirror();
-      this.addPropToaster();
-      this.addPropDumbbellRack();
-      this.addPropTeaSet();
-      this.addPropWineCooler();
 
       this.updateHud();
     }
@@ -394,6 +384,7 @@
     createProp({
       name,
       materialType,
+      soundType,
       size,
       pos,
       mass,
@@ -443,6 +434,7 @@
       const prop = {
         name,
         materialType,
+        soundType: soundType || materialType,
         size,
         mass,
         hp: maxHp,
@@ -496,8 +488,9 @@
       this.createProp({
         name: '원목 거실장',
         materialType: 'wood',
-        size: [2.0, 0.56, 0.52],
-        pos: [0, 0.28, -2.35],
+        soundType: 'dull',
+        size: [1.5, 0.56, 0.5],
+        pos: [0, 0.28, -2.18],
         mass: 38,
         buildMesh: (g) => {
           const wood = new THREE.MeshStandardMaterial({ map: this.textures.woodOak, roughness: 0.65 });
@@ -518,9 +511,10 @@
       const THREE = this.THREE;
       this.createProp({
         name: '65인치 OLED TV',
-        materialType: 'glass',
+        materialType: 'metal',
+        soundType: 'dull',
         size: [1.65, 0.96, 0.14],
-        pos: [0, 1.06, -2.35],
+        pos: [0, 1.06, -2.18],
         mass: 16,
         buildMesh: (g) => {
           const frameMat = new THREE.MeshStandardMaterial({ color: '#0F172A', metalness: 0.65, roughness: 0.3 });
@@ -551,7 +545,7 @@
         name: '양문형 스텐 냉장고',
         materialType: 'metal',
         size: [1.0, 1.88, 0.72],
-        pos: [-2.2, 0.94, -2.12],
+        pos: [-1.98, 0.94, -2.05],
         mass: 65,
         buildMesh: (g) => {
           const steel = new THREE.MeshStandardMaterial({
@@ -587,8 +581,9 @@
       this.createProp({
         name: '드럼 세탁기',
         materialType: 'metal',
+        soundType: 'dull',
         size: [0.66, 0.86, 0.62],
-        pos: [-1.32, 0.43, -2.2],
+        pos: [-1.15, 0.43, -2.12],
         mass: 42,
         buildMesh: (g) => {
           const white = new THREE.MeshPhysicalMaterial({
@@ -625,8 +620,9 @@
       this.createProp({
         name: '전자레인지',
         materialType: 'metal',
+        soundType: 'dull',
         size: [0.54, 0.32, 0.4],
-        pos: [-1.32, 1.04, -2.2],
+        pos: [-1.15, 1.04, -2.12],
         mass: 9,
         throwable: true,
         buildMesh: (g) => {
@@ -650,8 +646,9 @@
       this.createProp({
         name: '원목 책장 + 책',
         materialType: 'wood',
+        soundType: 'dull',
         size: [0.95, 1.82, 0.38],
-        pos: [-2.38, 0.91, -0.45],
+        pos: [-2.08, 0.91, -0.45],
         mass: 36,
         buildMesh: (g) => {
           const wood = new THREE.MeshStandardMaterial({ map: this.textures.woodOak, roughness: 0.7 });
@@ -694,8 +691,9 @@
       this.createProp({
         name: '대형 원목 장롱',
         materialType: 'wood',
-        size: [1.25, 2.05, 0.62],
-        pos: [2.1, 1.025, -2.12],
+        soundType: 'dull',
+        size: [0.95, 2.05, 0.58],
+        pos: [2.02, 1.025, -2.12],
         mass: 62,
         buildMesh: (g) => {
           const walnut = new THREE.MeshStandardMaterial({ map: this.textures.woodWalnut, roughness: 0.62 });
@@ -718,7 +716,7 @@
         name: '유리 장식장',
         materialType: 'glass',
         size: [0.85, 1.72, 0.44],
-        pos: [1.2, 0.86, -2.25],
+        pos: [1.15, 0.86, -2.18],
         mass: 32,
         buildMesh: (g) => {
           const frame = new THREE.MeshStandardMaterial({ color: '#1E293B', metalness: 0.7, roughness: 0.3 });
@@ -752,7 +750,7 @@
         name: '강화유리 테이블',
         materialType: 'glass',
         size: [1.35, 0.48, 0.8],
-        pos: [-0.1, 0.24, -0.65],
+        pos: [-0.1, 0.24, -0.60],
         mass: 22,
         buildMesh: (g) => {
           const glass = new THREE.MeshPhysicalMaterial({
@@ -787,7 +785,7 @@
         name: '유리병·와인병 세트',
         materialType: 'glass',
         size: [0.46, 0.34, 0.32],
-        pos: [0.15, 0.66, -0.65],
+        pos: [0.15, 0.66, -0.60],
         mass: 4.5,
         throwable: true,
         buildMesh: (g) => {
@@ -816,8 +814,9 @@
       this.createProp({
         name: '컴퓨터 책상',
         materialType: 'wood',
+        soundType: 'dull',
         size: [1.45, 0.76, 0.7],
-        pos: [2.2, 0.38, 0.25],
+        pos: [1.82, 0.38, 0.25],
         mass: 28,
         buildMesh: (g) => {
           const wood = new THREE.MeshStandardMaterial({ map: this.textures.woodWalnut, roughness: 0.6 });
@@ -844,9 +843,10 @@
       const THREE = this.THREE;
       this.createProp({
         name: '듀얼 모니터 PC',
-        materialType: 'glass',
+        materialType: 'metal',
+        soundType: 'dull',
         size: [1.25, 0.48, 0.32],
-        pos: [2.2, 1.0, 0.25],
+        pos: [1.82, 1.0, 0.25],
         mass: 11,
         throwable: true,
         buildMesh: (g) => {
@@ -889,8 +889,9 @@
       this.createProp({
         name: '회전의자',
         materialType: 'metal',
+        soundType: 'dull',
         size: [0.62, 1.05, 0.62],
-        pos: [1.45, 0.525, 0.35],
+        pos: [1.15, 0.525, 0.35],
         mass: 12,
         throwable: true,
         buildMesh: (g) => {
@@ -945,7 +946,7 @@
         name: '도자기 화분',
         materialType: 'ceramic',
         size: [0.46, 0.82, 0.46],
-        pos: [-2.2, 0.41, 1.05],
+        pos: [-2.10, 0.41, 1.05],
         mass: 10,
         throwable: true,
         buildMesh: (g) => {
@@ -974,8 +975,9 @@
       this.createProp({
         name: '공기청정기',
         materialType: 'metal',
+        soundType: 'dull',
         size: [0.42, 0.78, 0.42],
-        pos: [1.35, 0.39, 1.45],
+        pos: [1.22, 0.39, 1.32],
         mass: 9.5,
         throwable: true,
         buildMesh: (g) => {
@@ -1020,8 +1022,9 @@
       this.createProp({
         name: '대형 톨보이 스피커',
         materialType: 'wood',
+        soundType: 'dull',
         size: [0.34, 1.15, 0.34],
-        pos: [-1.05, 0.575, -1.65],
+        pos: [-0.95, 0.575, -1.52],
         mass: 15,
         throwable: true,
         buildMesh: (g) => {
@@ -1073,7 +1076,7 @@
         name: '크리스탈 화병',
         materialType: 'glass',
         size: [0.28, 0.42, 0.28],
-        pos: [-0.85, 0.77, -2.3],
+        pos: [-0.58, 0.77, -2.18],
         mass: 3.5,
         throwable: true,
         buildMesh: (g) => {
@@ -1139,9 +1142,10 @@
       const THREE = this.THREE;
       this.createProp({
         name: '노트북',
-        materialType: 'glass',
+        materialType: 'metal',
+        soundType: 'dull',
         size: [0.38, 0.26, 0.28],
-        pos: [-0.45, 0.61, -0.45],
+        pos: [-0.42, 0.61, -0.42],
         mass: 2.5,
         buildMesh: (g) => {
           const alu = new THREE.MeshStandardMaterial({ map: this.textures.steel, metalness: 0.8, roughness: 0.25 });
@@ -1196,8 +1200,9 @@
       this.createProp({
         name: '로봇 청소기',
         materialType: 'metal',
+        soundType: 'dull',
         size: [0.38, 0.12, 0.38],
-        pos: [0.45, 0.06, 0.9],
+        pos: [0.42, 0.06, 0.85],
         mass: 4,
         buildMesh: (g) => {
           const body = new THREE.Mesh(
@@ -1221,7 +1226,7 @@
         name: '전신 거울',
         materialType: 'glass',
         size: [0.56, 1.68, 0.14],
-        pos: [2.48, 0.84, -0.95],
+        pos: [2.25, 0.84, -0.95],
         mass: 14,
         buildMesh: (g) => {
           const frame = new THREE.Mesh(
@@ -1385,7 +1390,7 @@
       this.shakeIntensity = weapon === 'kick' ? 0.045 : 0.028;
 
       const isBreak = prop.hp <= 0;
-      window.RageAudio.playImpact(prop.materialType, isBreak, weapon);
+      window.RageAudio.playImpact(prop.soundType || prop.materialType, isBreak, weapon);
 
       const sparkOrigin = impactPoint || prop.mesh.position;
       this.spawnSparks(sparkOrigin, prop.materialType === 'glass' ? '#E0F2FE' : '#FACC15', isBreak ? 16 : 8);
@@ -1619,8 +1624,8 @@
 
       const len = Math.hypot(mx, mz);
       if (len > 0) {
-        this.playerPos.x = Math.max(-2.2, Math.min(2.2, this.playerPos.x + (mx / len) * speed * dt));
-        this.playerPos.z = Math.max(-2.0, Math.min(2.0, this.playerPos.z + (mz / len) * speed * dt));
+        this.playerPos.x = Math.max(-1.95, Math.min(1.95, this.playerPos.x + (mx / len) * speed * dt));
+        this.playerPos.z = Math.max(-1.8, Math.min(1.8, this.playerPos.z + (mz / len) * speed * dt));
       }
 
       // 물리 스텝
