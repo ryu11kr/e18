@@ -157,6 +157,13 @@
         const keys = isBreak ? ['glass-break', 'glass-2'] : ['glass-1', 'glass-2'];
         played = this.playBuffer(keys, { volume: isBreak ? 1.0 : 0.82 });
         if (!played) this.playGlassShatterFallback(ctx, isBreak);
+      } else if (materialType === 'dull') {
+        played = this.playBuffer(['thud-1', 'thud-2'], {
+          volume: isBreak ? 1.0 : 0.9,
+          rateMin: 0.76,
+          rateMax: 0.94,
+        });
+        this.playDullHitFallback(ctx, isBreak, played);
       } else if (materialType === 'metal') {
         played = this.playBuffer(['metal-1', 'metal-2', 'metal-3'], {
           volume: isBreak ? 0.98 : 0.82,
@@ -194,6 +201,37 @@
         osc.start(now);
         osc.stop(now + 0.28);
       });
+    }
+
+    playDullHitFallback(ctx, isBreak, hasSample = false) {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isBreak ? 98 : 112, now);
+      osc.frequency.exponentialRampToValueAtTime(36, now + (isBreak ? 0.19 : 0.13));
+      oscGain.gain.setValueAtTime(hasSample ? (isBreak ? 0.24 : 0.16) : isBreak ? 0.45 : 0.32, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + (isBreak ? 0.2 : 0.14));
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.21);
+
+      if (!hasSample && this.noiseBuffer) {
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(isBreak ? 420 : 320, now);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(isBreak ? 0.5 : 0.34, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        src.connect(lp);
+        lp.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
+        src.stop(now + 0.18);
+      }
     }
 
     playWoodHitFallback(ctx, isBreak) {
