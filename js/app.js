@@ -15,15 +15,17 @@
       );
     });
 
-    document.addEventListener(
-      'touchmove',
-      (event) => {
-        if (event.touches && event.touches.length > 1) {
-          event.preventDefault();
-        }
-      },
-      { passive: false }
-    );
+    ['touchstart', 'touchmove'].forEach((type) => {
+      document.addEventListener(
+        type,
+        (event) => {
+          if (event.touches && event.touches.length > 1) {
+            event.preventDefault();
+          }
+        },
+        { passive: false, capture: true }
+      );
+    });
 
     document.addEventListener('contextmenu', (event) => {
       const target = event.target;
