@@ -1,7 +1,9 @@
 (() => {
   const UPDATE_TARGET_BUILD_KEY = 'e18_update_target_build';
   const DISMISSED_BUILD_KEY = 'e18_dismissed_build';
-  const POLL_INTERVAL_MS = 40000;
+  const POLL_INTERVAL_MS = 5 * 60 * 1000;
+  const MIN_CHECK_GAP_MS = 60 * 1000;
+  let lastCheckAt = 0;
 
   let loadedBuild = null;
   let latestKnownBuild = null;
@@ -172,20 +174,20 @@
     await checkForUpdates(false);
     await registerSW();
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        checkForUpdates(false);
-      }
-    });
-    window.addEventListener('online', () => checkForUpdates(false));
-    window.addEventListener('focus', () => checkForUpdates(false));
-    window.addEventListener('pageshow', () => checkForUpdates(false));
+    const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const gatedCheck = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (!isLocal && Date.now() - lastCheckAt < MIN_CHECK_GAP_MS) return;
+      lastCheckAt = Date.now();
+      checkForUpdates(false);
+    };
 
-    setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        checkForUpdates(false);
-      }
-    }, POLL_INTERVAL_MS);
+    document.addEventListener('visibilitychange', gatedCheck);
+    window.addEventListener('online', gatedCheck);
+    window.addEventListener('focus', gatedCheck);
+    window.addEventListener('pageshow', gatedCheck);
+
+    setInterval(gatedCheck, isLocal ? 3000 : POLL_INTERVAL_MS);
   }
 
   document.addEventListener('DOMContentLoaded', init);

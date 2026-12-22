@@ -101,7 +101,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  event.respondWith(staleWhileRevalidate(request));
+  event.respondWith(cacheFirst(request));
 });
 
 self.addEventListener("message", (event) => {
@@ -134,6 +134,19 @@ async function networkFirst(request, fallbackToOffline) {
       status: 503,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
+  }
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  try {
+    const fresh = await fetch(request);
+    if (fresh.ok) cache.put(request, fresh.clone());
+    return fresh;
+  } catch {
+    return new Response("오프라인", { status: 503 });
   }
 }
 
