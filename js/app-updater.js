@@ -1,9 +1,31 @@
 (() => {
   const UPDATE_TARGET_BUILD_KEY = 'e18_update_target_build';
   const DISMISSED_BUILD_KEY = 'e18_dismissed_build';
-  const POLL_INTERVAL_MS = 5 * 60 * 1000;
-  const MIN_CHECK_GAP_MS = 60 * 1000;
-  let lastCheckAt = 0;
+  const LAST_CHECK_AT_KEY = 'e18_last_update_check_at';
+  const PROD_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
+  const LOCAL_POLL_INTERVAL_MS = 3000;
+
+  function isLocalDevHost() {
+    const h = window.location.hostname;
+    return h === 'localhost' || h === '127.0.0.1';
+  }
+
+  function readLastCheckAt() {
+    try {
+      const n = Number(window.localStorage.getItem(LAST_CHECK_AT_KEY));
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function writeLastCheckAt(ts = Date.now()) {
+    try {
+      window.localStorage.setItem(LAST_CHECK_AT_KEY, String(ts));
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   let loadedBuild = null;
   let latestKnownBuild = null;
@@ -72,6 +94,7 @@
   }
 
   async function checkForUpdates(manual = false) {
+    writeLastCheckAt();
     const nextBuild = await fetchBuildVersion();
     if (nextBuild === null) {
       if (manual && window.e18ShowToast) {
@@ -174,20 +197,19 @@
     await checkForUpdates(false);
     await registerSW();
 
-    const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    const isLocal = isLocalDevHost();
     const gatedCheck = () => {
       if (document.visibilityState !== 'visible') return;
-      if (!isLocal && Date.now() - lastCheckAt < MIN_CHECK_GAP_MS) return;
-      lastCheckAt = Date.now();
+      if (!isLocal && Date.now() - readLastCheckAt() < PROD_CHECK_INTERVAL_MS) return;
       checkForUpdates(false);
     };
 
     document.addEventListener('visibilitychange', gatedCheck);
     window.addEventListener('online', gatedCheck);
-    window.addEventListener('focus', gatedCheck);
-    window.addEventListener('pageshow', gatedCheck);
 
-    setInterval(gatedCheck, isLocal ? 3000 : POLL_INTERVAL_MS);
+    if (isLocal) {
+      setInterval(gatedCheck, LOCAL_POLL_INTERVAL_MS);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);

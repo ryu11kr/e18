@@ -84,6 +84,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const isCacheFirstAsset =
+    url.pathname.includes("/icons/") ||
+    url.pathname.includes("/images/") ||
+    url.pathname.endsWith("/pwa.config.json") ||
+    /\/cloud-sync\.[^/]+\.json$/.test(url.pathname) ||
+    url.pathname.endsWith("/manifest.webmanifest") ||
+    url.pathname.endsWith("/offline.html");
+
+  if (isCacheFirstAsset) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
+
   const isHtml =
     request.mode === "navigate" ||
     url.pathname === "/" ||
@@ -148,17 +161,4 @@ async function cacheFirst(request) {
   } catch {
     return new Response("오프라인", { status: 503 });
   }
-}
-
-async function staleWhileRevalidate(request) {
-  const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
-  const network = fetch(request)
-    .then((response) => {
-      if (response.ok) cache.put(request, response.clone());
-      return response;
-    })
-    .catch(() => cached);
-
-  return cached || network;
 }
