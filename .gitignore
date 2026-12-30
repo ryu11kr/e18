@@ -1,2 +1,7 @@
 .pwa-build-state.json
 .cursor/
+
+.env
+.env.*
+!.env.example
+.dev.vars
